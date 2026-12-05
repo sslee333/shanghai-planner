@@ -320,3 +320,18 @@ body.modal-open{overflow:hidden}
  .hotel-grid .award-box{padding:8px}
 }
 .address-map{display:flex;align-items:flex-start;gap:5px;padding:2px 0;text-align:left;color:var(--teal);font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
+.gmap-link{display:inline-flex;align-items:center;gap:5px;text-decoration:none}
+.gmap-link:hover span{text-decoration:underline;text-underline-offset:3px}
+.gmap-link .ico{width:15px;height:15px}
+.card-actions.has-google{justify-content:flex-start;gap:3px 11px;flex-wrap:wrap}
+.card-actions.has-google .gmap-link{color:#395e55}
+.map-google-guide{display:flex;align-items:center;justify-content:space-between;gap:7px 14px;flex-wrap:wrap;margin:-7px 0 12px}
+.map-google-guide .map-hint{margin:0}
+.map-city-link{font-size:.86rem;font-weight:660;color:var(--teal);min-height:33px}
+@media(max-width:680px){.map-google-guide{gap:2px 7px;margin-top:-4px}.card-actions.has-google{gap:1px 8px}}
+.star-badge{display:inline-flex;align-items:center;gap:3px;padding:2px 6px;white-space:nowrap;border:1px solid #ddc89a;border-radius:6px;background:#fcf0d0;color:#684917;font-size:.76rem;font-weight:720;line-height:1.4}
+.star-badge>span{font-size:.75rem}
+.award-heading{flex-wrap:wrap}
+.star-proof{margin-top:10px;padding:7px 9px;border-left:2px solid #b7944d;background:#fffaf0;font-size:.85rem}
+.star-proof strong,.star-proof p{display:block}
+.star-proof p{margin:3px 0;color:var(--mute);line-height:1.5}

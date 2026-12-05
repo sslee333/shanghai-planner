@@ -35,7 +35,8 @@
      const sub=document.createElement('span');sub.className='sm-sub';sub.textContent=[p.kind==='hotel'?'숙소':p.category||'장소',p.area,p.localName].filter(Boolean).join(' · ');popup.append(sub);
      const acts=document.createElement('div');acts.className='sm-actions';
      for(const [action,title,cb] of [['day','일정에 담기',opts.onAddToDay],['edit','후보 상세',opts.onEdit]]){if(cb){const b=document.createElement('button');b.type='button';b.dataset.m=action;b.textContent=title;acts.append(b)}}
-     const ext=document.createElement('a');ext.href='https://www.openstreetmap.org/?mlat='+encodeURIComponent(p.lat)+'&mlon='+encodeURIComponent(p.lng)+'#map=17/'+encodeURIComponent(p.lat)+'/'+encodeURIComponent(p.lng);ext.target='_blank';ext.rel='noopener noreferrer';ext.textContent='외부 지도';acts.append(ext);popup.append(acts);popup.hidden=adding;drawSoon()}
+     const gUrl=opts.googleMapsUrl?.(p);if(gUrl){const g=document.createElement('a');g.href=gUrl;g.target='_blank';g.rel='noopener noreferrer';g.textContent='Google 지도에서 열기';g.setAttribute('aria-label',p.name+' · Google 지도에서 열기 (새 창)');acts.append(g)}
+     const ext=document.createElement('a');ext.href='https://www.openstreetmap.org/?mlat='+encodeURIComponent(p.lat)+'&mlon='+encodeURIComponent(p.lng)+'#map=17/'+encodeURIComponent(p.lat)+'/'+encodeURIComponent(p.lng);ext.target='_blank';ext.rel='noopener noreferrer';ext.textContent='OpenStreetMap';acts.append(ext);popup.append(acts);popup.hidden=adding;drawSoon()}
    function viewPins(){const pnts=model.map(m=>({m,pos:img(...m.xy)})).filter(a=>a.pos[0]>-35&&a.pos[0]<w+35&&a.pos[1]>-10&&a.pos[1]<h+40);const buckets=[];
      for(const a of pnts){let g;if(a.m.p.id!==selected)g=buckets.find(q=>q.isGroup&&Math.hypot(a.pos[0]-q.x,a.pos[1]-q.y)<(view.s>=7?13:35));if(!g){g={isGroup:a.m.p.id!==selected,x:a.pos[0],y:a.pos[1],list:[]};buckets.push(g)}g.list.push(a);g.x+=(a.pos[0]-g.x)/g.list.length;g.y+=(a.pos[1]-g.y)/g.list.length}
      return buckets}
