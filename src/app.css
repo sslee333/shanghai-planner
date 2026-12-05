@@ -264,3 +264,59 @@ body.modal-open{overflow:hidden}
 .hero-eyebrow,.kicker,.hero-caption,.day-number,.mini-label{font-size:.75rem}
 .home-price small{line-height:1.35}
 @media(max-width:680px){.nav-btn{font-size:.79rem}.hero-eyebrow{font-size:.7rem}.hero-info{font-size:.81rem}.hero-copy{max-width:76%}.route-date small,.day-pill span{font-size:.78rem}}
+.mr-banner{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin:0 0 10px;padding:14px 17px;border:1px solid #bfd1cb;background:#eaf2ef;border-radius:11px;color:#204442}
+.mr-banner-title,.mr-toolbar,.award-heading{display:flex;align-items:center;gap:9px}
+.mr-banner-title strong{display:block;line-height:1.35;font-size:1rem}
+.mr-banner-title small{display:block;color:#46615a;font-size:.83rem;margin-top:2px}
+.mr-mark{display:inline-grid;place-items:center;border-radius:6px;background:#204847;color:#e9f4e7;line-height:1;letter-spacing:.035em;font-size:.74rem;font-weight:770;padding:6px 5px;font-family:var(--body)}
+.mr-banner-title>.mr-mark{width:36px;height:33px;background:linear-gradient(130deg,#1a4649,#366b5b);box-shadow:inset 0 0 0 1px #ffffff28}
+.mr-toolbar{gap:6px;flex-wrap:wrap}
+.mr-toolbar .minor-btn{font-size:.83rem}
+.mr-toolbar .chosen{background:var(--teal);color:white}
+.award-box{background:#f0f5f1;border:1px solid #dce8df;border-radius:9px;padding:10px 11px;color:#244c43}
+.award-heading{gap:7px;align-items:flex-start}
+.award-heading strong{font-size:.85rem;line-height:1.4;letter-spacing:-.022em}
+.award-heading .mr-mark{padding:4px 5px;font-size:.69rem;flex:none}
+.award-facts{margin:7px 0 0;display:grid;gap:5px}
+.award-facts>div{display:grid;grid-template-columns:minmax(68px,auto) 1fr;align-items:baseline;gap:7px;font-size:.81rem;line-height:1.45}
+.award-facts dt{color:#3e6253;font-weight:620}
+.award-facts dd{margin:0;min-width:0;color:#203e38}
+.card-body .award-facts>div{display:block}
+.card-body .award-facts dt,.card-body .award-facts dd{display:inline}
+.card-body .award-facts dt{margin-right:6px;font-weight:700}
+.award-note,.policy-section p{font-size:.9rem;line-height:1.6;color:var(--mute);margin:9px 0}
+.full-award{margin:13px 0}
+.full-award .award-facts>div{grid-template-columns:100px 1fr;font-size:.89rem}
+.full-award .award-heading strong{font-size:.98rem}
+.mr-sources{margin-top:8px}
+.mr-personal{border-top:1px solid #c6d9cd;display:grid;gap:2px;padding-top:7px;margin-top:7px;font-size:.83rem}
+.mr-personal b{color:#365f50}
+.policy-section{padding:14px 0;border-bottom:1px solid var(--line)}
+.policy-section:last-child{border:0;padding-bottom:0}
+.policy-section h3{font-size:1.02rem;margin:0 0 2px}
+.policy-section b{color:var(--teal);font-size:.92rem}
+.policy-section p{margin:3px 0}
+.mr-checks{display:grid;gap:6px;margin-top:13px}
+.mr-check{display:flex;align-items:center;gap:9px;padding:9px 11px;background:var(--soft);border:1px solid var(--line);border-radius:8px;cursor:pointer}
+.mr-check input{appearance:auto;width:17px;height:17px;accent-color:var(--teal)}
+.mr-check strong,.mr-check small{display:block}
+.mr-check strong{font-size:.95rem}
+.mr-check small{font-size:.81rem;color:var(--mute)}
+.compare-table.with-points{min-width:980px}
+.compare-table.with-points td:nth-child(1){width:17%}
+.compare-table.with-points td:nth-child(2){width:34%}
+.compare-table.with-points td:nth-child(3){width:17%}
+.compare-table.with-points td:nth-child(4){width:24%}
+.compare-table .award-box{background:transparent;border:none;padding:0}
+.compare-table .award-facts>div{grid-template-columns:82px 1fr}
+@media(max-width:680px){.mr-banner{padding:10px;gap:8px}.mr-banner-title{align-items:flex-start}.mr-banner-title small,.mr-toolbar .minor-btn{font-size:.78rem}.mr-toolbar .minor-btn{min-height:33px}.card-body .award-box{padding:7px}.card-body .award-facts{gap:5px}.full-award .award-facts>div{grid-template-columns:79px 1fr}.card-body .award-facts>div{font-size:.78rem}}
+@media(max-width:550px){
+ .hotel-grid{grid-template-columns:1fr}
+ .hotel-grid .place-card{display:grid;grid-template-columns:65px minmax(0,1fr);align-items:start;gap:0}
+ .hotel-grid .tile-open{padding:12px 0 0 10px}
+ .hotel-grid .tile-art{height:54px;border-radius:7px}
+ .hotel-grid .card-bookmark{position:absolute;left:19px;right:auto;top:72px;width:32px;height:32px;background:#f5f5eb;border:1px solid var(--line)}
+ .hotel-grid .card-body{padding:10px 12px 11px}
+ .hotel-grid .award-box{padding:8px}
+}
+.address-map{display:flex;align-items:flex-start;gap:5px;padding:2px 0;text-align:left;color:var(--teal);font-size:.9rem;text-decoration:underline;text-underline-offset:3px}
