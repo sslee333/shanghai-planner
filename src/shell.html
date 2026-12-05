@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2040%2040%22%3E%3Crect%20width%3D%2240%22%20height%3D%2240%22%20rx%3D%2210%22%20fill%3D%22%23203c46%22%2F%3E%3Cpath%20d%3D%22m9%2012%208-2%205%203%208-2v16l-8%202-5-3-8%202z%22%20fill%3D%22none%22%20stroke%3D%22%23fff5df%22%20stroke-width%3D%221.8%22%20stroke-linejoin%3D%22round%22%2F%3E%3Cpath%20d%3D%22m17%2021%203-7%206-2-4%207z%22%20fill%3D%22%23ef8c68%22%2F%3E%3C%2Fsvg%3E">
+  <meta name="theme-color" content="#152e39">
+  <meta name="description" content="상하이 가족여행을 위한 개인 여행수첩. 숙소와 장소 후보, 지도와 날짜별 일정을 함께 정리하세요.">
+  <title>상하이 가족여행 · 여행수첩</title>
+  <!--STYLE-->
+</head>
+<body>
+  <a class="skip" href="#content">본문으로 건너뛰기</a>
+  <header class="topbar">
+    <div class="wrap top-inner">
+      <button class="brand" type="button" data-action="tab" data-tab="home" aria-label="여행수첩, 여행 보드로 이동">
+        <svg class="brand-mark" width="37" height="37" viewBox="0 0 40 40" fill="none" aria-hidden="true"><rect x="1" y="1" width="38" height="38" rx="11" fill="#203c46"/><path d="M10 11.5 17 10l5 3 7-1.5v16l-7 1.5-5-3-7 1.5v-16Z" stroke="#fff5df" stroke-width="1.6" stroke-linejoin="round"/><path d="m17 10 0 16m5-13v16" stroke="#fff5df" stroke-opacity=".64" stroke-width="1.2"/><path d="m17.3 21 3.1-6.6 5.6-2.2-3.4 6.3-5.3 2.5Z" fill="#f37a58" stroke="#203c46" stroke-width="1.1"/></svg>
+        <span>여행수첩</span>
+      </button>
+      <nav id="nav" class="nav-list" aria-label="여행수첩 메뉴"></nav>
+      <div class="head-tools">
+        <span id="save-status" class="save-state" aria-live="polite"></span>
+        <button class="backup-btn" type="button" data-action="backup" aria-label="백업과 복원"><span class="ico" data-icon="archive"></span><span>백업</span></button>
+      </div>
+    </div>
+  </header>
+  <main id="content" class="wrap workspace" tabindex="-1">
+    <section id="hero" class="hero" aria-label="상하이 가족여행 개요">
+      <div class="hero-art" aria-hidden="true"><!--SKYLINE--></div>
+      <div class="hero-copy">
+        <p class="hero-eyebrow" lang="en"><i></i> FAMILY TRAVEL JOURNAL</p>
+        <p class="hero-city" lang="en">Shanghai</p>
+        <h1>상하이 가족여행</h1>
+        <div class="hero-info">
+          <span><span class="ico" data-icon="calendar"></span>2026.12.28 — 2027.01.01</span>
+          <span><span class="ico" data-icon="users"></span>성인 2 · 8세 · 5세</span>
+        </div>
+      </div>
+      <div class="hero-caption" aria-hidden="true"><span class="hero-caption-line"></span><span lang="en">SHANGHAI, CHINA</span></div>
+    </section>
+    <div id="view"></div>
+  </main>
+  <footer class="footer wrap"><span>여행수첩 <b>·</b> 상하이 가족여행</span><span lang="en">SHANGHAI, CN</span></footer>
+  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <input id="import-file" class="hidden" type="file" accept=".json,application/json" aria-label="가져올 백업 파일">
+  <script id="trip-embedded" type="application/json"></script>
+  <!--SCRIPT-->
+</body>
+</html>

@@ -1,0 +1,22 @@
+import {readFile,writeFile,mkdir} from 'node:fs/promises';
+import path from 'node:path';
+import {fileURLToPath} from 'node:url';
+import vm from 'node:vm';
+const repo=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..'),src=path.join(repo,'src');
+const args=process.argv.slice(2);
+const read=name=>readFile(path.join(src,name),'utf8');
+const file=(opt, fallback)=>args.includes(opt)?path.resolve(args[args.indexOf(opt)+1]):fallback;
+const dataSource=await readFile(file('--seed',path.join(src,'data.js')),'utf8');
+const context={window:{}};vm.runInNewContext(dataSource,context);
+const trip=context.window.TRIP_SEED;if(trip?.version!==1||trip.days?.length!==5||!trip.places?.length)throw Error('Invalid trip data');
+const ids=new Set();for(const p of trip.places){if(!p.id||!p.name||ids.has(p.id))throw Error('Bad or duplicate place '+p.id);ids.add(p.id)}
+for(const d of trip.days){for(const e of d.entries??[]){if(e.placeId&&!ids.has(e.placeId))throw Error('Broken itinerary reference '+e.placeId)}}
+const script=(id,source)=>'<script data-trip-runtime="'+id+'">\n'+source.replace(/<\/script/gi,'<\\/script')+'\n</script>';
+let html=await read('shell.html');
+const styles=[await read('app.css'),await read('map.css')].join('\n');
+const scripts=[script('data',dataSource)];for(const f of ['art','map-data','map','app'])scripts.push(script(f,await read(f+'.js')));
+for(const [token,content] of [['STYLE','<style data-trip-runtime="styles">'+styles+'</style>'],['SKYLINE', await read('skyline.svg')],['SCRIPT',scripts.join('\n')]]){
+ const pattern='<!--'+token+'-->';if(!html.includes(pattern))throw Error('Missing '+token);html=html.replace(pattern,()=>content);
+}
+const out=file('--out',path.join(repo,'dist','index.html'));await mkdir(path.dirname(out),{recursive:true});await writeFile(out,html);
+console.log('Built',out,Buffer.byteLength(html).toLocaleString()+' bytes ·',trip.places.length+' candidates ·',trip.days.length+' days');
