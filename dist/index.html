@@ -1127,6 +1127,7 @@ function sourceLink(url,label){const u=safeLink(url);return u?'<a class="detail-
 // the precise location for a hand-dropped pin (including a moved catalog pin).
 const GoogleMapsLink=(()=>{
  const locations={
+   'mr-novotel-suites-hongqiao':'Novotel Suites Shanghai Hongqiao, 1583 Huqingping Road',
    'h-qingsu':'Zhongjin Riverside Building, 1969 Pudong South Road',
    'h-green':'Green Court Serviced Apartment, 55 Beijing West Road, Huangpu',
    'p-wukang':'武康大楼, 淮海中路1850号','p-era':'上海马戏城',
@@ -1148,6 +1149,10 @@ const GoogleMapsLink=(()=>{
    if(coords&&(!exact||!old||coords.some((n,i)=>Math.abs(n-old[i])>1e-7)))return usePin(coords);
    const known=exact||catalog.find(c=>c.kind===p.kind&&((same(p.name,c.name)&&same(p.localName,c.localName))||(same(p.name,c.name)&&safeLink(p.sourceUrl)&&safeLink(p.sourceUrl)===safeLink(c.sourceUrl))));
    const unchanged=known&&(!clean(p.localName)||same(p.localName,known.localName));
+   if(unchanged&&known.id==='mr-intercontinental-jingan-apartment'&&same(p.name,known.name)&&(!clean(p.address)||same(p.address,known.address))){
+     const u=new URL(make('InterContinental Shanghai Jing An Ser Apt by IHG, Shanghai'));
+     u.searchParams.set('query_place_id','ChIJ39FMTiRwsjURs_ZbuISnz58');return u.href;
+   }
    const name=(unchanged&&locations[known.id])||clean(p.localName)||clean(known?.localName)||clean(p.name)||clean(known?.name);
    return searchText(name,clean(p.address)||clean(known?.address))||(coords?usePin(coords):'');
  }
