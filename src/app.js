@@ -56,9 +56,26 @@ const button=(action,label,attrs='',cl='outline-btn',icon='')=>'<button type="bu
 const idAttr=p=>'data-id="'+esc(typeof p==='string'?p:p.id)+'"';
 const point=p=>p.lat!==null&&p.lng!==null&&Number.isFinite(p.lat)&&Number.isFinite(p.lng);
 function normLinks(list){return (Array.isArray(list)?list:[]).slice(0,25).map(x=>({label:cleanStr(x?.label,150),url:safeLink(x?.url)})).filter(x=>x.url)}
+function normCashQuote(q){
+ const value=priceNum(q?.value),sourceUrl=safeLink(q?.sourceUrl),asOf=cleanStr(q?.asOf,24);
+ if(!q||typeof q.value==='boolean'||value===null||!currencies.includes(q.currency)||!sourceUrl||!/^\d{4}-\d{2}-\d{2}$/.test(asOf))return null;
+ return {value,currency:q.currency,unit:cleanStr(q.unit,250),note:cleanStr(q.note,4000),sourceUrl,sourceLabel:cleanStr(q.sourceLabel,250),asOf};
+}
+function normStay(raw){
+ if(!raw||typeof raw!=='object')return null;
+ const segments=(Array.isArray(raw.segments)?raw.segments:[]).slice(0,8).map(s=>({
+   label:cleanStr(s?.label,160),cash:cleanStr(s?.cash,600),points:cleanStr(s?.points,600),note:cleanStr(s?.note,1800),sourceUrl:safeLink(s?.sourceUrl),sourceLabel:cleanStr(s?.sourceLabel,160)
+ })).filter(s=>s.label);
+ const report={segments,reviewSources:normLinks(raw.reviewSources),sourceUrl:safeLink(raw.sourceUrl)};
+ for(const k of ['checkedAt','priceSummary','reviewSummary','sourceLabel','notes'])report[k]=cleanStr(raw[k],3000);
+ const quote=normCashQuote(raw.cashQuote);if(quote)report.cashQuote=quote;
+ return segments.length||report.reviewSummary||report.priceSummary||quote?report:null;
+}
 function normMR(raw){
  if(!raw||typeof raw!=='object'||!cleanStr(raw.program,250))return null;
- const m={links:normLinks(raw.links)};for(const key of ['program','basis','hotelPoints','cardPoints','availability','occupancy','cash','note'])m[key]=cleanStr(raw[key],3000);
+ const m={links:normLinks(raw.links)};for(const key of ['program','basis','hotelPoints','cardPoints','availability','occupancy','cash','note','checkedAt','previous'])m[key]=cleanStr(raw[key],3000);
+ const quote=normCashQuote(raw.cashQuote);if(quote)m.cashQuote=quote;
+ const stay=normStay(raw.stayResearch);if(stay)m.stayResearch=stay;
  const rating=raw.stars,url=safeLink(rating?.sourceUrl),label=cleanStr(rating?.sourceLabel,250);
  if(rating?.level===5&&url&&label)m.stars={level:5,sourceUrl:url,sourceLabel:label,note:cleanStr(rating.note,1600)};
  return m;
@@ -70,6 +87,7 @@ function normPlace(p){
  for(const k of ['sourceUrl','priceSourceUrl'])r[k]=safeLink(p[k]);
  r.address=cleanStr(p.address,500);r.mr=r.kind==='hotel'?normMR(p.mr):null;
  r.mrCatalogId=r.mr?cleanStr(p.mrCatalogId,140):'';
+ if(r.kind==='hotel'){const stay=normStay(p.stayResearch);if(stay)r.stayResearch=stay;const link=cleanStr(p.treasureCatalogId,140);if(link)r.treasureCatalogId=link}
  r.myPointsBasis=p.myPointsBasis==='family'?'family':'two';r.myCardPoints=priceNum(p.myCardPoints);r.myHotelPoints=priceNum(p.myHotelPoints);r.myPointsNote=cleanStr(p.myPointsNote,1000);
  if(!point(r)){r.lat=null;r.lng=null}
  return r;
@@ -80,7 +98,7 @@ function normalize(record){
  const days=dates.map((date,i)=>{const d=(record?.days||[]).find(x=>x.date===date);return{date,title:cleanStr(d?.title,180)||['상하이 도착','상하이 둘러보기','가족 나들이','올해의 마지막 하루','귀국 준비'][i],entries:(d?.entries||[]).map(normEntry).map(e=>({...e,placeId:valid.has(e.placeId)?e.placeId:null}))}});
  const hiddenMR=Array.isArray(record?.hiddenMR)?[...new Set(record.hiddenMR.map(x=>cleanStr(x,140)).filter(Boolean))].slice(0,1000):[];
  const mrSeen=Array.isArray(record?.mrSeen)?[...new Set(record.mrSeen.map(x=>cleanStr(x,140)).filter(Boolean))].slice(0,3000):[];
- return{version:1,places,days,hiddenMR,mrSeen,mrRelease:cleanStr(record?.mrRelease,120),mrAutoAdd:record?.mrAutoAdd!==false};
+ return{version:1,places,days,hiddenMR,mrSeen,mrRelease:cleanStr(record?.mrRelease,120),mrAutoAdd:record?.mrAutoAdd!==false,treasureRelease:cleanStr(record?.treasureRelease,120),treasureHidden:record?.treasureHidden===true};
 }
 function validRecord(o){
  if(!o||typeof o!=='object'||o.version!==1||!Array.isArray(o.places)||o.places.length>3000||!Array.isArray(o.days)||o.days.length!==5)return false;
@@ -133,6 +151,43 @@ function syncMRCatalog(state,mode,previous){
  }
  return changed;
 }
+function treasureCatalog(){
+ const raw=window.TRIP_TREASURE?.place;if(!raw||raw.kind!=='hotel'||!raw.id)return null;
+ const p=normPlace(raw);if(!p.stayResearch)return null;
+ if(!p.stayResearch.cashQuote){
+   const quote=normCashQuote({value:p.priceValue,currency:p.currency,unit:p.priceUnit,note:p.priceNote,sourceUrl:p.priceSourceUrl,sourceLabel:p.priceSourceLabel,asOf:window.TRIP_TREASURE.release});
+   if(quote)p.stayResearch.cashQuote=quote;
+ }
+ return p;
+}
+function treasureMatch(p,state){
+ const names=hotel=>[hotel.name,(hotel.localName||'').split(/[·・]/)[0]].map(matchName).filter(Boolean);
+ const known=names(p),address=matchName(p.address),sameAddress=address.length>8&&/\d/.test(address)?state.places.filter(x=>x.kind==='hotel'&&matchName(x.address)===address):[];
+ return state.places.find(x=>x.kind==='hotel'&&(x.id===p.id||x.treasureCatalogId===p.id))||
+   state.places.find(x=>x.kind==='hotel'&&((x.sourceUrl&&x.sourceUrl===p.sourceUrl)||names(x).some(n=>known.includes(n))))||
+   (sameAddress.length===1?sameAddress[0]:null);
+}
+function syncTreasure(state,mode){
+ const p=treasureCatalog(),release=cleanStr(window.TRIP_TREASURE?.release,120);if(!p||!release)return false;
+ const existing=treasureMatch(p,state);let changed=false;
+ if(existing){
+   if(existing.treasureCatalogId!==p.id){
+     for(const k of ['localName','address','sourceUrl','sourceLabel'])if(!existing[k]&&p[k])existing[k]=p[k];
+     if(!point(existing)&&point(p)){existing.lat=p.lat;existing.lng=p.lng}
+   }
+   if(existing.treasureCatalogId!==p.id||JSON.stringify(existing.stayResearch)!==JSON.stringify(p.stayResearch)){
+     existing.treasureCatalogId=p.id;existing.stayResearch=p.stayResearch;changed=true;
+   }
+ }else if((mode==='manual'||(mode!=='snapshot'&&!state.treasureRelease&&!state.treasureHidden))&&!state.places.some(x=>x.id===p.id)){
+   p.treasureCatalogId=p.id;state.places.push(p);state.treasureHidden=false;changed=true;
+ }
+ if(state.treasureRelease!==release){state.treasureRelease=release;changed=true}
+ return changed;
+}
+function syncCatalogs(state,mode,previous){
+ const mrChanged=syncMRCatalog(state,mode,previous),treasureChanged=syncTreasure(state,mode);
+ return mrChanged||treasureChanged;
+}
 const dayAt=()=>data.days[dayIdx]||data.days[0];
 const findEntry=(date,id)=>data.days.find(d=>d.date===date)?.entries.find(e=>e.id===id);
 const escapeJSON=o=>JSON.stringify(o).replace(/</g,'\\u003c').replace(/\u2028/g,'\\u2028').replace(/\u2029/g,'\\u2029');
@@ -145,7 +200,7 @@ function loadData(){
  const seed=window.TRIP_SEED||{version:1,places:[],days:[]};
  const previous=validRecord(stored)?stored:validRecord(embedded?.data)?embedded.data:null;
  data=normalize(previous||seed);
- const changed=syncMRCatalog(data,!previous?'fresh':previous===stored?'browser':'snapshot',previous);
+ const changed=syncCatalogs(data,!previous?'fresh':previous===stored?'browser':'snapshot',previous);
  if(changed&&previous&&previous===stored){
    try{localStorage.setItem(storageKey,JSON.stringify(data))}catch{saveOK=false}
  }
@@ -179,6 +234,7 @@ function sourceLink(url,label){const u=safeLink(url);return u?'<a class="detail-
 const GoogleMapsLink=(()=>{
  const locations={
    'mr-novotel-suites-hongqiao':'Novotel Suites Shanghai Hongqiao, 1583 Huqingping Road',
+   'mr-crowne-xiayang-lake':'Crowne Plaza Shanghai Xiayang Lake',
    'h-qingsu':'Zhongjin Riverside Building, 1969 Pudong South Road',
    'h-green':'Green Court Serviced Apartment, 55 Beijing West Road, Huangpu',
    'p-wukang':'武康大楼, 淮海中路1850号','p-era':'上海马戏城',
@@ -190,7 +246,7 @@ const GoogleMapsLink=(()=>{
  const make=q=>{if(!q)return '';const u=new URL('https://www.google.com/maps/search/');u.searchParams.set('api','1');u.searchParams.set('query',q);return u.href};
  const xy=p=>{const a=coord(p?.lat,90),b=coord(p?.lng,180);return a===null||b===null?null:[a,b]};
  const same=(a,b)=>!!clean(a)&&!!clean(b)&&matchName(clean(a))===matchName(clean(b));
- const originals=()=>[...(window.TRIP_SEED?.places||[]),...(window.TRIP_MR?.places||[])];
+ const originals=()=>[...(window.TRIP_SEED?.places||[]),...(window.TRIP_MR?.places||[]),...(window.TRIP_TREASURE?.place?[window.TRIP_TREASURE.place]:[])];
  const searchText=(name,address)=>{const n=clean(name,91),a=clean(address,60),s=[n,...(a&&(!n||!n.includes(a))?[a]:[])].filter(Boolean).join(', ');return s?make(s+', Shanghai, China'):''};
  const usePin=pair=>make(pair.map(n=>String(Number(n.toFixed(7)))).join(','));
  function forPlace(p){
@@ -200,6 +256,7 @@ const GoogleMapsLink=(()=>{
    if(coords&&(!exact||!old||coords.some((n,i)=>Math.abs(n-old[i])>1e-7)))return usePin(coords);
    const known=exact||catalog.find(c=>c.kind===p.kind&&((same(p.name,c.name)&&same(p.localName,c.localName))||(same(p.name,c.name)&&safeLink(p.sourceUrl)&&safeLink(p.sourceUrl)===safeLink(c.sourceUrl))));
    const unchanged=known&&(!clean(p.localName)||same(p.localName,known.localName));
+   if(unchanged&&known.id==='h-treasure-nanjing'&&(!clean(p.address)||same(p.address,known.address)))return make('上海市黄浦区河南中路505号');
    if(unchanged&&known.id==='mr-intercontinental-jingan-apartment'&&same(p.name,known.name)&&(!clean(p.address)||same(p.address,known.address))){
      const u=new URL(make('InterContinental Shanghai Jing An Ser Apt by IHG, Shanghai'));
      u.searchParams.set('query_place_id','ChIJ39FMTiRwsjURs_ZbuISnz58');return u.href;
@@ -214,9 +271,15 @@ function googleMapAnchor(p,cl='card-footer-link gmap-link',label='Google 지도�
  const u=p?GoogleMapsLink.forPlace(p):GoogleMapsLink.forCity();if(!u)return '';
  return '<a class="'+cl+'" href="'+esc(u)+'" target="_blank" rel="noopener noreferrer" aria-label="'+esc((p?.name?p.name+' · ':'')+label+' (새 창)')+'">'+ico('external')+'<span>'+esc(label)+'</span></a>';
 }
-function refText(p){
- if(p.priceValue===null)return '요금 확인 필요';
- const s=money(p.priceValue,p.currency);return p.priceHigh!==null&&p.priceHigh>p.priceValue?s+'–'+money(p.priceHigh,p.currency):s;
+function savedReference(p){
+ const dated=p.mr&&/^(\d{1,2})\/(\d{1,2}) (?:공식 (?:조회|검색)|독립 (?:조회|사이트))/.exec(p.priceNote);
+ return {value:p.priceValue,high:p.priceHigh,currency:p.currency,unit:p.priceUnit,note:p.priceNote,sourceUrl:p.priceSourceUrl,sourceLabel:p.priceSourceLabel,dateLabel:dated?dated[1]+'.'+dated[2]:''};
+}
+function cashReference(p){return p.mr?.cashQuote||p.stayResearch?.cashQuote||savedReference(p)}
+function refLabel(ref){return ref.asOf?dateShort(ref.asOf)+' 조사 요금':ref.dateLabel?ref.dateLabel+' 참고 요금':'참고 요금'}
+function refText(ref){
+ if(ref.value===null)return '요금 확인 필요';
+ const s=money(ref.value,ref.currency);return ref.high>ref.value?s+'–'+money(ref.high,ref.currency):s;
 }
 function planKrw(value,upper,currency){
  if(currency!=='CNY'||value===null||value===undefined)return '';
@@ -225,18 +288,35 @@ function planKrw(value,upper,currency){
 }
 function quoteText(p){return p.quoteAmount===null?'':money(p.quoteAmount,p.quoteCurrency)}
 function quoteUnit(p){return p.quoteUnit==='total'?'가족 4인 · 4박 총액':'가족 4인 · 1박'}
-function mainPrice(p){return p.quoteAmount!==null?{v:quoteText(p),u:quoteUnit(p),label:'내 견적'}:{v:refText(p),u:p.priceValue===null?'':p.priceUnit||'단위 확인',label:'참고 요금'}}
+function mainPrice(p){
+ const ref=cashReference(p);
+ if(!ref.asOf&&p.quoteAmount!==null)return {v:quoteText(p),u:quoteUnit(p),label:'내 견적',fx:planKrw(p.quoteAmount,null,p.quoteCurrency)};
+ return {v:refText(ref),u:ref.value===null?'':ref.unit||'단위 확인',label:refLabel(ref),fx:planKrw(ref.value,ref.high,ref.currency)};
+}
 const pts=n=>Number(n).toLocaleString('ko-KR',{maximumFractionDigits:0});
 function pointsBasisName(v){return v==='family'?'가족 4인':'성인 2명 · 1실'}
 function userPoints(p){return p.myCardPoints!==null||p.myHotelPoints!==null}
 function isFive(p){return p.kind==='hotel'&&p.mr?.stars?.level===5&&!!p.mr.stars.sourceLabel&&!!safeLink(p.mr.stars.sourceUrl)}
 function starBadge(p){return isFive(p)?'<span class="star-badge"><span aria-hidden="true">★</span> 5성급</span>':''}
 function pointLine(label,text){return '<div><dt>'+esc(label)+'</dt><dd>'+esc(text||'미확인')+'</dd></div>'}
+function stayBox(p,full=false){
+ const study=p.mr?.stayResearch||p.stayResearch;if(!study)return '';
+ const segments=full?study.segments:study.segments.slice(0,2);
+ const amounts=segments.map(s=>'<div class="stay-period"><dt>'+esc(s.label)+'</dt><dd><strong>'+esc(s.cash||s.points||'금액 미확인')+'</strong>'+
+   (s.cash&&s.points?'<span>'+esc(s.points)+'</span>':'')+(full&&s.note?'<small>'+esc(s.note)+'</small>':'')+
+   (full&&s.sourceUrl?sourceLink(s.sourceUrl,s.sourceLabel||s.label+' 조회'):'')+'</dd></div>').join('');
+ const periods=amounts?'<dl class="stay-periods">'+amounts+'</dl>':'';
+ const summary=full&&study.priceSummary?'<p>'+esc(study.priceSummary)+'</p>':'';
+ const reviews=full&&study.reviewSummary?'<div class="stay-reviews"><h4>투숙객 평가</h4><p>'+esc(study.reviewSummary)+'</p>'+study.reviewSources.map(l=>sourceLink(l.url,l.label)).join('')+'</div>':'';
+ return '<section class="stay-research'+(full?' full-stay':'')+'" aria-label="기간별 숙박 요금"><h3>기간별 숙박 요금</h3>'+
+   (full&&study.checkedAt?'<small class="stay-date">조회 '+esc(study.checkedAt)+'</small>':'')+periods+summary+
+   (full&&study.notes?'<p>'+esc(study.notes)+'</p>':'')+(full?sourceLink(study.sourceUrl,study.sourceLabel||'조회 출처'):'')+reviews+'</section>';
+}
 function awardBox(p,full=false){
  const m=p.mr;if(!m&&!userPoints(p)&&!(full&&p.myPointsNote))return '';
  const title=m?m.program:'직접 확인한 포인트 숙박';
  const researched=m?(m.basis?pointLine('조회 기준',m.basis):'')+pointLine('현대카드 MR',m.cardPoints)+pointLine('호텔 포인트',m.hotelPoints)+pointLine('여행일 4박 재고',m.availability):'';
- const more=full&&m?pointLine('아이 동반 조건',m.occupancy)+pointLine('현금 부담',m.cash):'';
+ const more=full&&m?pointLine('아이 동반 조건',m.occupancy)+pointLine('현금 부담',m.cash)+(m.checkedAt?pointLine('자료 확인',m.checkedAt):'')+(m.previous?pointLine('이전 조회와 비교',m.previous):''):'';
  const tagged=(userPoints(p)||(full&&p.myPointsNote))?'<div class="mr-personal"><b>직접 입력 · '+esc(pointsBasisName(p.myPointsBasis))+' · 4박</b><span>'+esc([p.myCardPoints!==null?pts(p.myCardPoints)+' MR':'',p.myHotelPoints!==null?pts(p.myHotelPoints)+' 호텔 포인트':''].filter(Boolean).join(' · '))+'</span>'+(full&&p.myPointsNote?'<span>'+esc(p.myPointsNote)+'</span>':'')+'</div>':'';
  const sources=full&&m?'<div class="mr-sources">'+m.links.map(l=>sourceLink(l.url,l.label)).join('')+'</div>':'';
  const starSource=full&&isFive(p)?'<div class="star-proof"><strong>5성급 등급 근거</strong>'+sourceLink(m.stars.sourceUrl,m.stars.sourceLabel)+(m.stars.note?'<p>'+esc(m.stars.note)+'</p>':'')+'</div>':'';
@@ -264,7 +344,11 @@ function showMRImport(){
 }
 function noItems(title,desc,action='add',label='후보 추가',attrs=''){return '<div class="empty">'+ico('bookmark')+'<strong>'+esc(title)+'</strong><p>'+esc(desc)+'</p>'+(action?button(action,label,attrs,'minor-btn',action==='add'?'plus':''):'')+'</div>'}
 function dayButtons(){return '<div class="day-strip" aria-label="미리 볼 날짜">'+data.days.map((d,i)=>'<button type="button" data-action="home-day" data-index="'+i+'" class="day-pill'+(i===dayIdx?' active':'')+'" aria-pressed="'+(i===dayIdx)+'" aria-label="'+esc(dateLong(d.date))+'"><strong>'+dateShort(d.date)+'</strong><span>'+weekdays[i]+'요일</span></button>').join('')+'</div>'}
-function hotelMini(p){const price=mainPrice(p),reward=p.mr&&p.quoteAmount===null&&p.priceValue===null;return '<button class="home-hotel" type="button" data-action="detail" '+idAttr(p)+'><span class="art-thumb">'+art(p)+'</span><span><strong class="home-hotel-name">'+esc(p.name)+'</strong><span class="meta-line">'+esc(p.area||'지역 미입력')+'</span></span><span class="home-price"><strong>'+esc(reward?'현대카드 MR':price.v)+'</strong><small>'+esc(reward?p.mr.program:p.quoteAmount!==null?quoteUnit(p):(p.priceValue===null?'별도 문의':['참고',p.priceUnit].filter(Boolean).join(' · ')))+'</small></span></button>'}
+function hotelMini(p){
+ const ref=cashReference(p),price=mainPrice(p),reward=p.mr&&p.quoteAmount===null&&ref.value===null;
+ const personal=ref.asOf&&p.quoteAmount!==null?'<small class="cash-personal">내 견적 '+esc(quoteText(p))+' · '+esc(quoteUnit(p))+'</small>':'';
+ return '<button class="home-hotel" type="button" data-action="detail" '+idAttr(p)+'><span class="art-thumb">'+art(p)+'</span><span><strong class="home-hotel-name">'+esc(p.name)+'</strong><span class="meta-line">'+esc(p.area||'지역 미입력')+'</span></span><span class="home-price"><strong>'+esc(reward?'현대카드 MR':price.v)+'</strong><small>'+esc(reward?p.mr.program:price.u?[price.label,price.u].join(' · '):'별도 문의')+'</small>'+personal+'</span></button>';
+}
 function home(){
  const d=dayAt(),entries=d.entries;
  const hotels=data.places.filter(p=>p.kind==='hotel').sort((a,b)=>Number(b.status==='selected')-Number(a.status==='selected')||Number(b.status==='saved')-Number(a.status==='saved')||Number(!!b.mr)-Number(!!a.mr));
@@ -281,13 +365,13 @@ function home(){
  (featured.length?'<div class="card-grid">'+featured.map(p=>card(p,true)).join('')+'</div>':noItems('가볼 곳을 모아 보세요','디즈니랜드, 공연, 빈티지숍, 산책할 동네를 후보로 담아두세요.','add','장소 추가','data-kind="place"'))+'</section>';
 }
 function card(p,small=false){
- const price=mainPrice(p),isFav=p.status==='saved'||p.status==='selected';const fx=p.quoteAmount!==null?planKrw(p.quoteAmount,null,p.quoteCurrency):planKrw(p.priceValue,p.priceHigh,p.currency);
+ const price=mainPrice(p),isFav=p.status==='saved'||p.status==='selected';
  return '<article class="place-card"><button type="button" class="tile-open" data-action="detail" '+idAttr(p)+' aria-label="'+esc(p.name)+' 상세 보기"><span class="tile-art" aria-hidden="true">'+art(p)+'</span></button>'+
  '<button type="button" class="card-bookmark'+(isFav?' is-on':'')+'" data-action="favorite" '+idAttr(p)+' aria-pressed="'+isFav+'" aria-label="'+esc(p.name)+(isFav?' 찜 상태 변경':' 찜하기')+'">'+ico('bookmark')+'</button>'+
  '<div class="card-body"><div class="category-line"><span>'+esc(p.category||(p.kind==='hotel'?'숙소':'장소'))+'</span>'+(p.area?'<i class="sep"></i><span>'+esc(p.area)+'</span>':'')+'</div><div class="card-title-row">'+button('detail',p.name,idAttr(p),'text-link')+(p.status!=='candidate'?badge(p):'')+'</div>'+
  (p.description?'<p class="tile-summary">'+esc(p.description)+'</p>':'')+
- (p.kind==='hotel'?awardBox(p):'')+
- (p.kind==='hotel'&&(!p.mr||p.priceValue!==null||p.quoteAmount!==null)?'<div class="tile-price"><span class="price-label">'+esc(price.label)+'</span><div><strong class="price-amount">'+esc(price.v)+'</strong> <span class="price-unit">'+esc(price.u)+'</span></div>'+(fx?'<small class="fx-note">'+esc(fx)+' · 계획용 환산</small>':'')+'</div>':'')+
+ (p.kind==='hotel'?awardBox(p)+stayBox(p):'')+
+ (p.kind==='hotel'&&(!p.mr||cashReference(p).value!==null||p.quoteAmount!==null)?'<div class="tile-price"><span class="price-label">'+esc(price.label)+'</span><div><strong class="price-amount">'+esc(price.v)+'</strong> <span class="price-unit">'+esc(price.u)+'</span></div>'+(price.fx?'<small class="fx-note">'+esc(price.fx)+' · 계획용 환산</small>':'')+(cashReference(p).asOf&&p.quoteAmount!==null?'<small class="cash-personal">내 견적 '+esc(quoteText(p))+' · '+esc(quoteUnit(p))+'</small>':'')+'</div>':'')+
  '<div class="card-actions has-google">'+(!small?button('add-entry','일정에 넣기',idAttr(p),'card-footer-link','plus')+(point(p)?button('show-map','수첩 지도',idAttr(p),'card-footer-link','map'):''):'')+googleMapAnchor(p)+'</div></div></article>';
 }
 function pageHead(en,title,desc,actions=''){return '<div class="page-head"><div class="heading-stack"><p class="kicker" lang="en">'+en+'</p><h1>'+esc(title)+'</h1><p class="page-desc">'+esc(desc)+'</p></div>'+actions+'</div>'}
@@ -295,9 +379,12 @@ function listOf(){const kind=active==='hotels'?'hotel':'place';return data.place
 function matchText(p,v){const q=v.trim().toLocaleLowerCase('ko');return !q||[p.name,p.localName,p.area,p.category,p.description,p.notes,p.address,p.mr?.program,p.mr?'현대카드 MR 호텔 포인트':'',isFive(p)?'5성급':''].some(t=>String(t||'').toLocaleLowerCase('ko').includes(q))}
 function listing(){
  const isHotel=active==='hotels',f=filters[active],all=listOf(),cats=[...new Set(all.map(p=>p.category).filter(Boolean))];
+ const treasure=isHotel&&treasureCatalog();
+ const savedTreasure=treasure&&treasureMatch(treasure,data);
+ const treasureButton=savedTreasure?button('detail','트래저 호텔 요금·후기',idAttr(savedTreasure),'minor-btn','bed'):treasure&&!data.places.some(p=>p.id===treasure.id)?button('treasure-add','트래저 호텔 조사 담기','','minor-btn','plus'):'';
  if(f.category!=='all'&&!cats.includes(f.category))f.category='all';
  return pageHead(isHotel?'STAY COLLECTION':'PLACE COLLECTION',isHotel?'숙소 후보':'장소 후보',isHotel?'가족 4인 현금 요금과 현대카드 MR 숙박 조건을 각각 비교하세요.':'디즈니랜드, 공연, 빈티지숍과 걷기 좋은 동네를 모아 두세요.',button('add',isHotel?'숙소 추가':'장소 추가','data-kind="'+(isHotel?'hotel':'place')+'"','primary-btn','plus'))+
- (isHotel?mrBanner()+'<div class="stats-banner"><span class="head-icon">'+ico('wallet')+'</span><div><strong>가족 4인 · 1박 20만–35만 원</strong><span>　4박 숙소 예산 80만–140만 원</span><small class="fx-caption">위안은 1위안 = 200원의 계획용 가정 환율로 환산합니다.</small></div></div>':'')+
+ (isHotel?mrBanner()+'<div class="stats-banner"><span class="head-icon">'+ico('wallet')+'</span><div><strong>가족 4인 · 1박 20만–35만 원</strong><span>　4박 숙소 예산 80만–140만 원</span><small class="fx-caption">위안은 1위안 = 200원의 계획용 가정 환율로 환산합니다.</small></div>'+treasureButton+'</div>':'')+
  '<div class="toolbar"><label class="searchbox">'+ico('search')+'<input id="list-search" aria-label="후보 검색" placeholder="이름, 지역, 메모 검색" value="'+esc(f.q)+'"></label><select id="status-filter" aria-label="후보 상태 필터">'+options([['all','모든 상태'],...allowedStatus.map(s=>[s,modelStatus(s,isHotel?'hotel':'place')])],f.status)+'</select>'+
  (isHotel&&f.mrOnly&&all.some(p=>p.myCardPoints!==null)?'<select id="points-basis-filter" aria-label="직접 입력한 MR 정렬 기준">'+options([['two','성인 2명 1실 MR 순'],['family','가족 4인 MR 순']],f.pointsBasis||'two')+'</select>':'')+
  (!isHotel&&cats.length?'<select id="category-filter" aria-label="장소 종류 필터">'+options([['all','모든 종류'],...cats.map(s=>[s,s])],f.category)+'</select>':'')+
@@ -312,8 +399,9 @@ function listResults(){
  if(kind==='hotel'&&f.mode==='table'){
    const awardCol=rows.some(p=>p.mr||userPoints(p));
    const cells=rows.map(p=>{
-     const currencyCell='<strong>'+esc(p.priceValue===null?'현금 요금 미확인':refText(p))+'</strong> <span class="price-unit">'+esc(p.priceUnit)+'</span>'+(planKrw(p.priceValue,p.priceHigh,p.currency)?'<small>'+esc(planKrw(p.priceValue,p.priceHigh,p.currency))+' · 계획용 환산</small>':'')+(p.quoteAmount!==null?'<small>내 현금 견적 '+esc(quoteText(p))+' · '+esc(quoteUnit(p))+'</small>':'<small>4인 현금 견적 미입력</small>');
-     return '<tr><td>'+button('detail',p.name,idAttr(p),'text-link')+'<small>'+esc(p.area)+'</small>'+googleMapAnchor(p,'detail-source gmap-link')+'</td>'+(awardCol?'<td>'+(awardBox(p)||'<small>이번 MR 조사에 미포함</small>')+'</td>':'')+'<td>'+currencyCell+'</td><td>'+esc(p.mr?.occupancy||p.familyNote||'정원·침대·조식 조건을 확인하세요.')+'</td><td>'+badge(p)+'</td></tr>';
+     const ref=cashReference(p),fx=planKrw(ref.value,ref.high,ref.currency);
+     const currencyCell=(ref.asOf||ref.dateLabel?'<small>'+esc(refLabel(ref))+'</small>':'')+'<strong>'+esc(ref.value===null?'현금 요금 미확인':refText(ref))+'</strong> <span class="price-unit">'+esc(ref.unit)+'</span>'+(fx?'<small>'+esc(fx)+' · 계획용 환산</small>':'')+(p.quoteAmount!==null?'<small>내 현금 견적 '+esc(quoteText(p))+' · '+esc(quoteUnit(p))+'</small>':'<small>4인 현금 견적 미입력</small>');
+     return '<tr><td>'+button('detail',p.name,idAttr(p),'text-link')+'<small>'+esc(p.area)+'</small>'+googleMapAnchor(p,'detail-source gmap-link')+'</td>'+(awardCol?'<td>'+(awardBox(p)||'<small>이번 MR 조사에 미포함</small>')+'</td>':'')+'<td>'+currencyCell+stayBox(p)+'</td><td>'+esc(p.mr?.occupancy||p.familyNote||'정원·침대·조식 조건을 확인하세요.')+'</td><td>'+badge(p)+'</td></tr>';
    }).join('');
    return count+'<div class="table-shell" tabindex="0" role="region" aria-label="숙소 비교표, 좁은 화면에서는 옆으로 스크롤"><table class="compare-table'+(awardCol?' with-points':'')+'"><thead><tr><th scope="col">숙소 · 지역</th>'+(awardCol?'<th scope="col">현대카드 MR · 호텔 포인트</th>':'')+'<th scope="col">현금 요금 / 내 견적</th><th scope="col">가족 숙박 확인 사항</th><th scope="col">검토 상태</th></tr></thead><tbody>'+cells+'</tbody></table></div>';
  }
@@ -354,11 +442,25 @@ function dialog(title,body,kicker='TRAVEL NOTE'){
  const first=$('input:not([type=hidden]),select,textarea',e);if(first&&e.querySelector('form'))requestAnimationFrame(()=>first.focus({preventScroll:true}));else if(!e.querySelector('form'))requestAnimationFrame(()=>$('[data-action="close"]',e)?.focus({preventScroll:true}));
 }
 function closeModal(){const e=$('#sheet');if(e.open)e.close();document.body.classList.remove('modal-open')}
+function referenceContents(ref,label,hotel){
+ const fx=hotel&&planKrw(ref.value,ref.high,ref.currency);
+ return '<strong>'+esc(label)+'　'+esc(refText(ref))+(ref.value!==null&&ref.unit?' / '+esc(ref.unit):'')+'</strong>'+
+   (fx?'<span>'+esc(fx)+' · 계획용 가정 환율 (1위안 = 200원)</span>':'')+
+   (ref.note?'<span>'+esc(ref.note)+'</span>':'')+sourceLink(ref.sourceUrl,ref.sourceLabel||'요금 출처');
+}
+function priceDetail(p){
+ const ref=cashReference(p),hotel=p.kind==='hotel';if(!hotel&&ref.value===null&&!ref.note&&!ref.sourceUrl)return '';
+ const saved=savedReference(p),hasSaved=saved.value!==null||saved.note||saved.sourceUrl;
+ const differs=ref.asOf&&hasSaved&&['value','high','currency','unit','note','sourceUrl','sourceLabel'].some(key=>(saved[key]??null)!==(ref[key]??null));
+ const archive=differs?'<details class="cash-archive"><summary>보관한 참고 요금과 메모</summary><div>'+referenceContents(saved,'저장된 참고 요금',hotel)+'</div></details>':'';
+ return '<div class="detail-notice">'+referenceContents(ref,hotel?refLabel(ref):'입장·이용 요금',hotel)+
+   (p.quoteAmount!==null?'<strong>내 견적　'+esc(quoteText(p))+' / '+esc(quoteUnit(p))+'</strong>':'')+
+   (p.quoteNotes?'<span>'+esc(p.quoteNotes)+'</span>':'')+archive+'</div>';
+}
 function openDetail(p){
- const price=mainPrice(p);const coords=point(p)?p.lat.toFixed(5)+', '+p.lng.toFixed(5):'';
- const ref=(p.kind==='hotel'||p.priceValue!==null||p.priceNote)?'<div class="detail-notice"><strong>'+(p.kind==='hotel'?'현금 참고 요금':'입장·이용 요금')+'　'+esc(refText(p))+(p.priceValue!==null&&p.priceUnit?' / '+esc(p.priceUnit):'')+'</strong>'+(p.kind==='hotel'&&planKrw(p.priceValue,p.priceHigh,p.currency)?'<span>'+esc(planKrw(p.priceValue,p.priceHigh,p.currency))+' · 계획용 가정 환율 (1위안 = 200원)</span>':'')+(p.priceNote?'<span>'+esc(p.priceNote)+'</span>':'')+(p.priceSourceUrl?sourceLink(p.priceSourceUrl,p.priceSourceLabel||'요금 출처'):'')+(p.quoteAmount!==null?'<strong>내 견적　'+esc(price.v)+' / '+esc(price.u)+'</strong>':'')+(p.quoteNotes?'<span>'+esc(p.quoteNotes)+'</span>':'')+'</div>':'';
+ const coords=point(p)?p.lat.toFixed(5)+', '+p.lng.toFixed(5):'';
  return dialog(p.name,'<div class="meta-line">'+(p.localName?'<b>'+esc(p.localName)+'</b>':'')+'<span>'+esc([p.category,p.area].filter(Boolean).join(' · '))+'</span></div>'+
- (p.description?'<div class="detail-col"><p>'+esc(p.description)+'</p></div>':'')+awardBox(p,true)+ref+
+ (p.description?'<div class="detail-col"><p>'+esc(p.description)+'</p></div>':'')+awardBox(p,true)+stayBox(p,true)+priceDetail(p)+
  (p.familyNote?'<div class="detail-col"><h3>가족과 함께라면</h3><p>'+esc(p.familyNote)+'</p></div>':'')+
  (p.notes?'<div class="detail-col"><h3>나의 메모</h3><p>'+esc(p.notes)+'</p></div>':'')+
  ((p.sourceUrl||coords||p.address)?'<div class="detail-col">'+(p.address?'<h3>주소</h3>'+(point(p)?button('show-map',p.address,idAttr(p),'address-map','map'):'<p>'+esc(p.address)+'</p>'):'')+sourceLink(p.sourceUrl,p.sourceLabel||'공식 안내')+(coords?'<div class="meta-line">'+ico('locate')+esc(coords)+'</div>':'')+'</div>':'')+
@@ -392,7 +494,7 @@ function placeForm(original,initialKind,loc){
  emptyFormRow('주소',inp('address',p.address,'text','maxlength="500"'),true)+emptyFormRow('현지 이름',inp('localName',p.localName,'text','maxlength="250"'),true)+
  emptyFormRow('후보 설명',txt('description',p.description),true)+emptyFormRow('가족 이용 정보',txt('familyNote',p.familyNote),true)+
  emptyFormRow('안내 링크',inp('sourceUrl',p.sourceUrl,'url','placeholder="https://…"'),true)+emptyFormRow('안내 링크 이름',inp('sourceLabel',p.sourceLabel,'text','maxlength="250"'),true)+'</div></details>'+
- '<details class="fieldset-more"><summary>참고 요금과 출처</summary><div class="form-grid">'+
+ '<details class="fieldset-more"><summary>참고 요금과 출처</summary>'+(cashReference(p).asOf?'<p class="help">여기에 저장한 참고 요금은 후보 상세의 조사 요금과 함께 보관됩니다.</p>':'')+'<div class="form-grid">'+
  emptyFormRow('참고 금액',inp('priceValue',p.priceValue,'number','step="any" min="0" max="1000000000000"'))+
  emptyFormRow('상한 금액 (범위일 때)',inp('priceHigh',p.priceHigh,'number','step="any" min="0" max="1000000000000"'))+
  emptyFormRow('통화',select('currency',currencyOpts,p.currency))+
@@ -443,7 +545,7 @@ async function importFile(file){
  if(!file)return;
  if(file.size>5e6){toast('5MB 이하의 여행수첩 JSON 파일을 선택하세요.');return}
  try{const record=readJSON(await file.text());const raw=record?.format==='shanghai-travel-note'?record.data:record;if(!validRecord(raw)){toast('이 상하이 여행수첩의 백업 형식이 아니에요.');return}
- pendingImport=normalize(raw);syncMRCatalog(pendingImport,'snapshot',raw);const count=pendingImport.days.reduce((n,d)=>n+d.entries.length,0);
+ pendingImport=normalize(raw);syncCatalogs(pendingImport,'snapshot',raw);const count=pendingImport.days.reduce((n,d)=>n+d.entries.length,0);
  dialog('이 백업으로 복원할까요?','<p>현재 기록이 백업의 <strong>후보 '+pendingImport.places.length+'곳, 일정 '+count+'개</strong>로 교체됩니다. 필요하면 먼저 현재 기록을 내보내세요.</p><div class="form-footer">'+button('backup','취소','','outline-btn')+button('restore','백업 복원','','primary-btn','upload')+'</div>','RESTORE ARCHIVE');
  }catch{toast('파일을 읽지 못했어요. JSON 백업 파일을 다시 확인하세요.')}
 }
@@ -505,12 +607,14 @@ function onClick(e){
  if(a==='confirm-delete-place'&&p){deletePlaceDialog(p);return}
  if(a==='delete-place'&&p){
    for(const c of mrCatalog())if(catalogMatch(c)?.id===p.id&&!data.hiddenMR.includes(c.id))data.hiddenMR.push(c.id);
+   const cash=treasureCatalog();if(cash&&treasureMatch(cash,data)?.id===p.id)data.treasureHidden=true;
    data.places=data.places.filter(x=>x.id!==p.id);data.days.forEach(d=>d.entries.forEach(en=>{if(en.placeId===p.id)en.placeId=null}));
    if(selectedMap===p.id)selectedMap=null;save();closeModal();render();toast('후보를 삭제했어요.');return
  }
  if(a==='confirm-delete-entry'){deleteEntryDialog(b.dataset.date,b.dataset.entry);return}
  if(a==='delete-entry'){const d=data.days.find(x=>x.date===b.dataset.date);if(d)d.entries=d.entries.filter(x=>x.id!==b.dataset.entry);save();closeModal();render();toast('일정을 삭제했어요.');return}
  if(a==='export-html'){exportHTML();return}
+ if(a==='treasure-add'){if(syncTreasure(data,'manual')){save();render();toast('트래저 호텔 조사를 담았어요.')}return}
  if(a==='export-json'){download(JSON.stringify({format:'shanghai-travel-note',version:1,exportedAt:new Date().toISOString(),data},null,2),'application/json;charset=utf-8',datedFile('json'));toast('JSON 백업을 내려받습니다.');return}
  if(a==='import-json'){$('#import-file').value='';$('#import-file').click();return}
  if(a==='restore'&&pendingImport){data=pendingImport;pendingImport=null;dayIdx=0;selectedMap=null;mapQ='';mapKind='all';for(const f of Object.values(filters))Object.assign(f,{q:'',status:'all',category:'all',mrOnly:false,fiveOnly:false});save();closeModal();render();toast('백업에서 여행수첩을 복원했어요.')}

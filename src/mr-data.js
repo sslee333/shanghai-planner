@@ -1,4 +1,4 @@
-// Public rates were inspected on 2026-12-05 in rooms selected for 2026-12-28 to 2027-01-01.
+// Each rate records its observation date for the stay from 2026-12-28 to 2027-01-01.
 // IHG searches use two adults and one room. ALL links declare the searched party explicitly.
 // Geographic pins use WGS84, with local map points converted where required.
 (() => {
@@ -22,16 +22,23 @@
   const cityGrade = note => ({level:5,sourceLabel:'상하이시 문화관광국 숙박 명부',sourceUrl:starCity,note});
   const putuoGrade = note => ({level:5,sourceLabel:'상하이 푸퉈구 정부 숙소 안내',sourceUrl:starPutuo,note});
   const bank = 'https://bankmeister.com/korea/reward/mrhyundai';
-  const base = o => Object.assign({
-    kind:'hotel', localName:'', area:'', category:'', description:'', familyNote:'', lat:null, lng:null,
-    status:'candidate', notes:'', sourceUrl:'', sourceLabel:'', priceValue:null, priceHigh:null,
-    currency:'CNY', priceUnit:'', priceNote:'', priceSourceUrl:'', priceSourceLabel:'', art:'hotel'
-  },o);
+  const base = options => {
+    const quote = options.mr?.cashQuote;
+    const reference = quote ? {
+      priceValue:quote.value, currency:quote.currency, priceUnit:quote.unit,
+      priceNote:quote.note, priceSourceUrl:quote.sourceUrl, priceSourceLabel:quote.sourceLabel
+    } : {};
+    return Object.assign({
+      kind:'hotel', localName:'', area:'', category:'', description:'', familyNote:'', lat:null, lng:null,
+      status:'candidate', notes:'', sourceUrl:'', sourceLabel:'', priceValue:null, priceHigh:null,
+      currency:'CNY', priceUnit:'', priceNote:'', priceSourceUrl:'', priceSourceLabel:'', art:'hotel'
+    },options,reference);
+  };
   const all = 'ALL 아코르';
   const allLinks = id => [url('여행 날짜·자녀 나이로 공식 조회',check(id)),url('호텔의 객실·포인트 이용 안내',accor(id))];
   window.TRIP_MR = {
-    release:'2026-12-05-mr3-five-star',
-    intro:'성인 2명·1실·4박 조건입니다. 5성 중 노아 스퀘어는 51,000 IHG, 우캉루·디즈니 이동이 편한 판위루는 61,000 IHG로 조회됐어요. 아이와 쉬기 좋은 화럭스 창펑공원과 푸동 인터컨티넨탈도 비교해 보세요. 4명 모두 묵을 때는 객실 정원과 추가금을 별도로 확인하세요.',
+    release:'2026-12-11-rate-review',
+    intro:'12월 11일 확인한 성인 2명·1실·4박 요금입니다. 5성급 노아 스퀘어는 51,000 IHG, 우캉루 산책과 디즈니 이동이 편한 판위루는 65,000 IHG입니다. 그랜드 머큐어는 7,000 MR 상당의 ALL 포인트로 €40를 할인하면 약 €239.40가 남습니다. 자녀가 함께 묵을 객실의 정원과 추가금은 호텔에 확인하세요.',
     policies:[
       {
         program:'ALL 아코르',
@@ -56,18 +63,18 @@
       base({
         id:'mr-holiday-inn-changfeng', name:'홀리데이 인 & 스위트 상하이 창펑', localName:'上海长风套房假日酒店 · 同普路428号2幢',
         area:'푸퉈 · 창펑공원', category:'적은 포인트 · 공원 근처', art:'park', lat:31.22980, lng:121.38271,
-        description:'창펑공원 가까운 공원 산책형 숙소예요. 비교한 IHG 호텔 중 4박을 가장 적은 포인트로 예약할 수 있는 후보입니다.',
+        description:'창펑공원 가까이에 있어 가족과 산책하기 좋습니다. 더블 침대 두 개가 있는 41㎡ 스탠더드룸을 선택할 수 있어요.',
         familyNote:'더블 침대 2개를 갖춘 객실은 판매처 정원 4명이지만, 보상 예약에서 이 객실형이 나오는지 확인하세요. 디즈니까지는 시내를 가로질러요.',
         sourceUrl:ihgSite('holidayinn','SHACS'), sourceLabel:'IHG 공식 호텔·주소',
-        priceValue:553.75, priceUnit:'여행일 성인 2인 · 현금 1박 평균',
-        priceNote:'12/5 독립 조회에서 성인 2명 1실의 4박 현금가는 2,215위안이었습니다. 포인트 숙박에 추가되는 금액과 가족 4인 견적은 별도입니다.',
-        priceSourceUrl:ihgTracker('SHACS','Holiday Inn & Suites Shanghai Changfeng'), priceSourceLabel:'성인 2인 · 4박 포인트와 현금 비교',
         mr:{
-          basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards', hotelPoints:'4박 49,000 IHG', cardPoints:'전환이 1대1이면 49,000 MR',
-          availability:'12/5 15:54 한국 시각 IHG Points Finder의 성인 2명·1실 4박 결과입니다. IHG 공식 예약 화면에서 현재 차감량과 4박 재고를 확인하세요.',
+          basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards', hotelPoints:'4박 52,000 IHG', cardPoints:'전환이 1대1이면 52,000 MR',
+          checkedAt:'2026.12.11 17:39 KST',
+          previous:'12/5에는 49,000 IHG·2,215위안. 4박 포인트 3,000점, 현금 141위안 상승.',
+          cashQuote:{value:589,currency:'CNY',unit:'성인 2명 · 1실 1박 평균',asOf:'2026-12-11',sourceUrl:ihgTracker('SHACS','Holiday Inn & Suites Shanghai Changfeng'),sourceLabel:'날짜를 지정한 4박 현금·포인트 조회',note:'12/28~1/1 성인 2명·1실 현금 결제 총액 2,356위안을 4박으로 나눈 값입니다. 세금·조식 조건은 공식 결제 화면에서 확인하세요.'},
+          availability:'12/11 IHG Points Finder에서 성인 2명·1실의 4박 연속 포인트 요금이 표시됐어요. 전환 전에 IHG 공식 예약 화면에서 객실과 차감량을 다시 확인하세요.',
           occupancy:'공식 스탠더드에 더블 침대 2개 선택지가 있어요. 판매처는 해당 객실을 41㎡·정원 4명으로 표시하며, 보상 객실형과 자녀 동반 조건은 미확인입니다.',
-          cash:'현금 전액 결제 대안은 4박 2,215위안입니다. 포인트 숙박에 별도로 부과되는 금액은 공식 결제 단계에서 확인하세요.',
-          note:'12/28부터 날짜순으로 12,000 + 12,000 + 12,000 + 13,000 IHG입니다. 현대카드 회원 화면에서 실제 전환 비율과 신청 단위를 확인하세요.',
+          cash:'성인 2명·1실을 현금으로 결제하면 4박 2,356위안입니다. 보상숙박의 세금·현장 요금과 어린이 조식은 미확인입니다.',
+          note:'12/28·29·30·31일 순서로 13,000 / 14,000 / 12,000 / 13,000 IHG예요.',
           links:[...ihgLinks('holidayinn','SHACS','Holiday Inn & Suites Shanghai Changfeng'),url('호텔스닷컴 객실별 정원','https://www.hotels.com/ho3766518592/')]
         }
       }),
@@ -77,16 +84,16 @@
         description:'진사장루의 쇼핑 단지 안에 있어 저녁을 가까이에서 해결할 수 있어요. 실내 수영장과 13호선 전베이루역이 가까운 푸퉈의 5성 숙소입니다.',
         familyNote:'38㎡ 스탠더드는 싱글 침대 2개 또는 킹 1개입니다. 2인으로 조회한 보상 객실의 침대와 자녀 2명 동반 가능 여부는 별도 확인하세요.',
         sourceUrl:ihgSite('crowneplaza','SHGNS'), sourceLabel:'IHG 공식 호텔·교통·수영장',
-        priceValue:532, priceUnit:'여행일 성인 2인 · 현금 1박 평균',
-        priceNote:'12/5 독립 사이트에서 4박 현금 2,128위안을 확인했습니다. 별도로 포인트만 사용한 예약의 세금·조식·아동 비용은 미확인입니다.',
-        priceSourceUrl:ihgTracker('SHGNS','Crowne Plaza Shanghai Noah Square'), priceSourceLabel:'성인 2인 · 4박 포인트와 현금 비교',
         mr:{
           stars:putuoGrade('푸퉈구 정부가 진사장루 1699호의 이 호텔을 5성(five star)으로 안내합니다.'),
           basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards', hotelPoints:'4박 51,000 IHG', cardPoints:'전환이 1대1이면 51,000 MR',
-          availability:'12/5 17:06 한국 시각, 독립 사이트 IHG Points Finder의 4박 연속 조회입니다. IHG의 현재 포인트와 보상 객실 재고를 전환 전에 다시 확인하세요.',
+          checkedAt:'2026.12.11 17:39 KST',
+          previous:'12/5에도 51,000 IHG. 현금은 2,128위안에서 90위안 내렸어요.',
+          cashQuote:{value:509.5,currency:'CNY',unit:'성인 2명 · 1실 1박 평균',asOf:'2026-12-11',sourceUrl:ihgTracker('SHGNS','Crowne Plaza Shanghai Noah Square'),sourceLabel:'날짜를 지정한 4박 현금·포인트 조회',note:'12/28~1/1 성인 2명·1실 현금 결제 총액 2,038위안을 4박으로 나눈 값입니다. 세금·조식 조건은 공식 결제 화면에서 확인하세요.'},
+          availability:'12/11 IHG Points Finder에서 성인 2명·1실의 4박 연속 포인트 요금이 표시됐어요. 전환 전에 IHG 공식 예약 화면에서 객실과 차감량을 다시 확인하세요.',
           occupancy:'공식 스탠더드는 38㎡, 싱글 2개 또는 킹 1개입니다. 보상 할당 객실의 침대와 실제 4인 정원은 미확인입니다.',
-          cash:'2인 1실의 현금 전액 결제 대안은 4박 2,128위안입니다. 포인트 예약에 남을 수 있는 세금과 추가금은 공식 결제 화면에서 확인하세요.',
-          note:'12/28부터 12,000 + 12,000 + 13,000 + 14,000 IHG입니다. 이번에 확인한 5성 IHG 후보 중 4박 차감이 가장 적었어요.',
+          cash:'성인 2명·1실을 현금으로 결제하면 4박 2,038위안입니다. 보상숙박의 세금·현장 요금과 어린이 조식은 미확인입니다.',
+          note:'12/28·29·30·31일 순서로 12,000 / 12,000 / 13,000 / 14,000 IHG예요.',
           links:[...ihgLinks('crowneplaza','SHGNS','Crowne Plaza Shanghai Noah Square'),url('푸퉈구 정부 5성 표기',starPutuo)]
         }
       }),
@@ -96,16 +103,16 @@
         description:'신화루의 가로수길에서 우캉루 산책을 이어가기 좋아요. 가까운 교통대학역에서 지하철 11호선을 타면 디즈니까지 환승 없이 갈 수 있습니다.',
         familyNote:'공식 스탠더드는 31㎡에 트윈 2개 또는 킹 1개입니다. 아이 2명까지 같은 방에 머물 수 있는지와 간이 침대 비용을 호텔에 확인하세요.',
         sourceUrl:ihgSite('crowneplaza','SHGCH'), sourceLabel:'IHG 공식 시설·위치',
-        priceValue:640.75, priceUnit:'여행일 성인 2인 · 현금 1박 평균',
-        priceNote:'12/5 독립 조회에서 성인 2명 1실의 4박 현금가는 2,563위안이었습니다. 포인트 숙박의 세금·현장 요금은 결제 화면에서 확인하세요.',
-        priceSourceUrl:ihgTracker('SHGCH','Crowne Plaza Shanghai'), priceSourceLabel:'성인 2인 · 4박 포인트와 현금 비교',
         mr:{
           stars:cityGrade('문화관광국 명부에 판위루 400호의 上海银星皇冠假日酒店이 5성(五星级)으로 등록돼 있어요.'),
-          basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards', hotelPoints:'4박 61,000 IHG', cardPoints:'전환이 1대1이면 61,000 MR',
-          availability:'12/5 16:01 한국 시각 IHG Points Finder의 성인 2명·1실 4박 결과입니다. 실제 예약 가능한 객실은 IHG에서 재확인하세요.',
+          basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards', hotelPoints:'4박 65,000 IHG', cardPoints:'전환이 1대1이면 65,000 MR',
+          checkedAt:'2026.12.11 17:39 KST',
+          previous:'12/5에는 61,000 IHG·2,563위안. 4박 포인트 4,000점, 현금 131위안 상승.',
+          cashQuote:{value:673.5,currency:'CNY',unit:'성인 2명 · 1실 1박 평균',asOf:'2026-12-11',sourceUrl:ihgTracker('SHGCH','Crowne Plaza Shanghai'),sourceLabel:'날짜를 지정한 4박 현금·포인트 조회',note:'12/28~1/1 성인 2명·1실 현금 결제 총액 2,694위안을 4박으로 나눈 값입니다. 세금·조식 조건은 공식 결제 화면에서 확인하세요.'},
+          availability:'12/11 IHG Points Finder에서 성인 2명·1실의 4박 연속 포인트 요금이 표시됐어요. 전환 전에 IHG 공식 예약 화면에서 객실과 차감량을 다시 확인하세요.',
           occupancy:'스탠더드는 31㎡ 트윈 또는 킹입니다. 성인 2명 검색이며 보상객실의 침대 유형, 자녀 정원과 추가 침구는 미확인입니다.',
-          cash:'현금 전액 결제 대안은 4박 2,563위안입니다. 보상숙박의 최종 추가금과 조식 포함 여부는 미확인입니다.',
-          note:'12/28부터 16,000 + 14,000 + 15,000 + 16,000 IHG입니다. 창펑보다 12,000점 더 들고, 산책과 디즈니를 함께 즐기기 편한 위치예요.',
+          cash:'성인 2명·1실을 현금으로 결제하면 4박 2,694위안입니다. 보상숙박의 세금·현장 요금과 어린이 조식은 미확인입니다.',
+          note:'12/28·29·30·31일 순서로 16,000 / 14,000 / 15,000 / 20,000 IHG예요. 12/31 차감이 지난 조회의 16,000점에서 20,000점으로 올랐어요.',
           links:[...ihgLinks('crowneplaza','SHGCH','Crowne Plaza Shanghai'),url('호텔 공식 교통대학역·디즈니 노선 안내','https://www.ihg.com/crowneplaza/hotels/cn/zh/shanghai/shgch/hoteldetail')]
         }
       }),
@@ -113,18 +120,18 @@
         id:'mr-hualuxe-changfeng-park', name:'화럭스 상하이 창펑공원', localName:'上海大华长风华邑酒店 · 大渡河路388弄1号',
         area:'푸퉈 · 창펑공원역', category:'공원 산책 · 15호선', art:'park', lat:31.22650, lng:121.39010,
         description:'창펑공원과 15호선 역 가까이에서 쉬기 좋은 5성 호텔입니다. 공원 전망과 실내 온수 수영장이 있고, 어린이 전용 풀은 현재 임시 휴장이라고 호텔이 안내합니다.',
-        familyNote:'12/28~1/1 성인 2명·1실로 조회했습니다. 보상 방의 침대와 4인 정원을 확인하세요. 어린이 풀 재개일은 미정이며, 일반 수영장도 매월 첫 영업일 전후에 정기 점검이 있어요.',
+        familyNote:'호텔은 12/11 어린이 전용 풀 임시 휴장을 안내했습니다. 재개일은 미정이며 일반 풀도 매월 첫 영업일 전후에 점검합니다. 4인 동반 정원은 호텔 확인이 필요해요.',
         sourceUrl:'https://www.ihg.com.cn/hualuxe/hotels/cn/zh/shanghai/shasc/hoteldetail', sourceLabel:'IHG 공식 시설·어린이 풀 임시 휴장 공지',
-        priceValue:798.50, priceUnit:'여행일 성인 2인 · 현금 1박 평균',
-        priceNote:'12/5 독립 조회의 4박 현금 전액은 3,194위안입니다. 같은 호텔 보상숙박의 추가금이나 가족 4인 요금은 재확인하세요.',
-        priceSourceUrl:ihgTracker('SHASC','HUALUXE Shanghai Changfeng Park'), priceSourceLabel:'성인 2인 · 4박 포인트와 현금 비교',
         mr:{
           stars:putuoGrade('푸퉈구 정부가 다두허루 388농 1호의 화럭스 창펑공원을 5성(five star)으로 안내합니다.'),
-          basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards', hotelPoints:'4박 88,000 IHG', cardPoints:'전환이 1대1이면 88,000 MR',
-          availability:'12/5 17:07 한국 시각, 독립 사이트 IHG Points Finder에서 4박 연속 포인트가 표시됐습니다. 공식 예약 재고는 바뀔 수 있어요.',
+          basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards', hotelPoints:'4박 87,000 IHG', cardPoints:'전환이 1대1이면 87,000 MR',
+          checkedAt:'2026.12.11 17:39 KST',
+          previous:'12/5에는 88,000 IHG·3,194위안. 4박 포인트 1,000점, 현금 282위안 하락.',
+          cashQuote:{value:728,currency:'CNY',unit:'성인 2명 · 1실 1박 평균',asOf:'2026-12-11',sourceUrl:ihgTracker('SHASC','HUALUXE Shanghai Changfeng Park'),sourceLabel:'날짜를 지정한 4박 현금·포인트 조회',note:'12/28~1/1 성인 2명·1실 현금 결제 총액 2,912위안을 4박으로 나눈 값입니다. 세금·조식 조건은 공식 결제 화면에서 확인하세요.'},
+          availability:'12/11 IHG Points Finder에서 성인 2명·1실의 4박 연속 포인트 요금이 표시됐어요. 전환 전에 IHG 공식 예약 화면에서 객실과 차감량을 다시 확인하세요.',
           occupancy:'성인 2명 1실 기준이며 보상 객실의 침대 구성, 호수 전망, 8세·5세 동반 가능 여부는 확인되지 않았어요.',
-          cash:'같은 조건의 4박 현금 전액은 3,194위안입니다. 조식과 자녀 동반 비용, 보상숙박의 세금이나 현장 요금은 별도로 확인하세요.',
-          note:'12/28부터 21,000 + 21,000 + 23,000 + 23,000 IHG입니다. 인근의 홀리데이 인 & 스위트 창펑은 다른 호텔이에요.',
+          cash:'성인 2명·1실을 현금으로 결제하면 4박 2,912위안입니다. 보상숙박의 세금·현장 요금과 어린이 조식은 미확인입니다.',
+          note:'12/28·29·30·31일 순서로 20,000 / 21,000 / 23,000 / 23,000 IHG예요.',
           links:[url('IHG 공식 보상숙박 조회 · 성인 2명',ihgBook('SHASC')),url('4박 포인트·현금 조회 · 독립 비교 사이트',ihgTracker('SHASC','HUALUXE Shanghai Changfeng Park')),url('IHG 공식 객실 안내','https://www.ihg.com/hualuxe/hotels/gb/en/shanghai/shasc/hoteldetail/hotel-room-rates'),url('푸퉈구 정부 5성 표기',starPutuo)]
         }
       }),
@@ -132,18 +139,18 @@
         id:'mr-intercontinental-pudong', name:'인터컨티넨탈 상하이 푸동', localName:'上海锦江汤臣洲际大酒店 · 张杨路777号',
         area:'푸동 · 스지다다오역', category:'푸동 중심 · 지하철 4개 노선', art:'tower', lat:31.23160, lng:121.51723,
         description:'푸동 루자쭈이 금융지구의 5성 호텔입니다. 스지다다오역에서 2·4·6·9호선을 이용할 수 있어 강 건너 시내와 푸동을 오가기 편해요.',
-        familyNote:'35㎡ 객실에 트윈 2개 또는 킹 1개 선택지가 있습니다. 2인 포인트 견적에 네 식구가 들어가는 객실과 조식이 포함되는지는 미확인입니다.',
+        familyNote:'35㎡ 객실에 트윈 또는 킹 침대 선택지가 있어요. 네 식구가 함께 묵을 수 있는 객실과 아이 조식 요금은 호텔 확인이 필요합니다.',
         sourceUrl:ihgSite('intercontinental','SHGHA'), sourceLabel:'IHG 공식 호텔·시설',
-        priceValue:1184, priceUnit:'여행일 성인 2인 · 현금 1박 평균',
-        priceNote:'12/5 독립 사이트의 성인 2명·1실 4박 현금 대안은 4,736위안이었어요. 1위안=200원 계획 환율로 1박 약 23.7만 원입니다.',
-        priceSourceUrl:ihgTracker('SHGHA','InterContinental Shanghai Pudong'), priceSourceLabel:'성인 2인 · 4박 포인트와 현금 비교',
         mr:{
           stars:cityGrade('문화관광국 명부에 장양루 777호의 上海锦江汤臣洲际大酒店이 5성(五星级)으로 등록돼 있어요.'),
-          basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards', hotelPoints:'4박 117,000 IHG', cardPoints:'전환이 1대1이면 117,000 MR',
-          availability:'12/5 17:06 한국 시각, 독립 사이트 IHG Points Finder에서 성인 2명·1실로 4박 연속 조회했습니다. 실제 예약은 IHG에서 다시 확인하세요.',
+          basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards', hotelPoints:'4박 연속 보상 미표시 · 12/31 미표시', cardPoints:'4박 필요 MR 산정 불가',
+          checkedAt:'2026.12.11 17:39 KST',
+          previous:'12/5에는 4박 117,000 IHG·현금 4,736위안. 12/11에는 현금만 표시됐고 1,011위안 내렸어요.',
+          cashQuote:{value:931.25,currency:'CNY',unit:'성인 2명 · 1실 1박 평균',asOf:'2026-12-11',sourceUrl:ihgTracker('SHGHA','InterContinental Shanghai Pudong'),sourceLabel:'날짜를 지정한 4박 현금·포인트 조회',note:'12/28~1/1 성인 2명·1실 현금 결제 총액 3,725위안을 4박으로 나눈 값입니다. 세금·조식 조건은 공식 결제 화면에서 확인하세요.'},
+          availability:'12/11 IHG Points Finder 4박 조회에는 현금만 표시됐어요. 12/31 포인트가 달력에 없어 4박 보상 재고는 IHG 공식 사이트에서 재확인이 필요해요.',
           occupancy:'호텔 공식 객실 안내에 35㎡ 디럭스 트윈 또는 킹이 있습니다. 보상 객실형과 4인 동반 조건은 공식 결제 전에 확인하세요.',
-          cash:'같은 조건의 현금 전액 결제 대안은 4박 4,736위안입니다. 포인트 사용 시의 현장 추가금·조식·아동 요금은 미확인입니다.',
-          note:'12/28부터 27,000 + 25,000 + 29,000 + 36,000 IHG입니다. 12/31 숙박의 차감량이 가장 커요.',
+          cash:'현금 4박은 3,725위안입니다. 자녀 2명 동반 비용과 세금·조식 포함 여부는 공식 예약 화면에서 확인하세요.',
+          note:'개별 1박 조회에서 12/28은 21,000, 12/29는 21,000, 12/30은 25,000 IHG였어요. 보상 가치 이력은 12/6이 마지막이며 12/11 연속 조회에는 포인트가 없었어요.',
           links:[...ihgLinks('intercontinental','SHGHA','InterContinental Shanghai Pudong'),url('상하이시 문화관광국 5성 명부',starCity)]
         }
       }),
@@ -153,15 +160,15 @@
         description:'쑤저우허 근처의 서비스드 아파트로 객실마다 세탁기와 오븐, 냉장고가 있어요. 시내에서 지내며 아이 빨래나 간단한 식사를 해결하기 좋습니다.',
         familyNote:'공식 클래식 객실은 31~39㎡이며 킹 또는 퀸 침대 1개예요. 2베드룸도 있지만 이 포인트로 배정되는 객실과 자녀 정원은 확인이 필요합니다.',
         sourceUrl:ihgSite('intercontinental','SHAES'), sourceLabel:'IHG 공식 아파트·위치',
-        priceValue:1216.25, priceUnit:'여행일 성인 2인 · 현금 1박 평균',
-        priceNote:'12/5 독립 조회에서 성인 2명 1실의 4박 현금가는 4,865위안이었습니다. 1위안=200원의 계획 환율로 1박 약 24.3만 원입니다.',
-        priceSourceUrl:ihgTracker('SHAES',"InterContinental Shanghai Jing'an Serviced Apt."), priceSourceLabel:'성인 2인 · 4박 포인트와 현금 비교',
         mr:{
-          basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards', hotelPoints:'4박 107,000 IHG', cardPoints:'전환이 1대1이면 107,000 MR',
-          availability:'12/5 16:02 한국 시각 IHG Points Finder의 4박 결과입니다. 징안 서비스드 아파트 조건이며, 같은 지역의 인터컨티넨탈 일반 호텔은 별도 숙소입니다.',
+          basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards', hotelPoints:'4박 105,000 IHG', cardPoints:'전환이 1대1이면 105,000 MR',
+          checkedAt:'2026.12.11 17:39 KST',
+          previous:'12/5에는 107,000 IHG·4,865위안. 4박 포인트 2,000점, 현금 163위안 하락.',
+          cashQuote:{value:1175.5,currency:'CNY',unit:'성인 2명 · 1실 1박 평균',asOf:'2026-12-11',sourceUrl:ihgTracker('SHAES',"InterContinental Shanghai Jing'an Serviced Apt."),sourceLabel:'날짜를 지정한 4박 현금·포인트 조회',note:'12/28~1/1 성인 2명·1실 현금 결제 총액 4,702위안을 4박으로 나눈 값입니다. 세금·조식 조건은 공식 결제 화면에서 확인하세요.'},
+          availability:'12/11 IHG Points Finder에서 성인 2명·1실의 4박 연속 포인트 요금이 표시됐어요. 전환 전에 IHG 공식 예약 화면에서 객실과 차감량을 다시 확인하세요.',
           occupancy:'클래식은 31~39㎡로 킹 또는 퀸 침대 1개입니다. 공식 객실 안내에는 124㎡ 2베드룸도 있지만, 보상숙박으로의 배정이나 자녀 정원은 확인되지 않았어요.',
-          cash:'현금 전액 결제 대안은 4박 4,865위안입니다. 포인트로 결제 시 별도 세금·현장 요금과 아동 비용은 미확인입니다.',
-          note:'12/28부터 23,000 + 25,000 + 29,000 + 30,000 IHG입니다. 주방·세탁 시설이 꼭 필요한지, 크라운 플라자 대비 추가 46,000점의 값어치가 있는지 비교하세요.',
+          cash:'성인 2명·1실을 현금으로 결제하면 4박 4,702위안입니다. 보상숙박의 세금·현장 요금과 어린이 조식은 미확인입니다.',
+          note:'12/28·29·30·31일 순서로 22,000 / 24,000 / 27,000 / 32,000 IHG예요.',
           links:ihgLinks('intercontinental','SHAES',"InterContinental Shanghai Jing'an Serviced Apt.")
         }
       }),
@@ -171,16 +178,26 @@
         description:'창닝 셴샤루의 5성 호텔로 40㎡ 수페리어 트윈을 골라요. 2인 1실 요금과 네 식구가 침대를 하나씩 쓸 수 있는 가족 2실 요금을 모두 확인했어요.',
         familyNote:'가족 상품은 싱글 침대가 총 4개예요. 연결문이 보장되지 않아 인접 객실을 요청하고, 성인 한 명씩 아이와 함께 머무는 배정도 고려하세요.',
         sourceUrl:accor('6694'), sourceLabel:'아코르 공식 객실·시설',
-        priceValue:524.70, priceUnit:'여행일 성인 2인 · 1실 1박 평균',
-        priceNote:'12/5 공식 조회. 2인 트윈 1실 4박 2,098.80위안(€291.37), 4인 가족 2실은 4박 4,197.60위안(€582.74)입니다. 2인 요금은 세금·수수료 포함, 조식 제외, 선결제 없이 현지 12/28 18시 전 무료 취소 조건이었어요.',
-        priceSourceUrl:check('6694','2'), priceSourceLabel:'공식 4박 · 성인 2인 1실',
         mr:{
           stars:{level:5,sourceLabel:'아코르 공식 호텔 등급',sourceUrl:accor('6694'),note:'아코르가 셴샤루 369호 호텔을 5성으로 표기합니다. 이용 후기 평점과 별개예요.'},
-          basis:'성인 2명 · 1실 · 4박', program:all, hotelPoints:'2,000 ALL을 쓰면 4박 총액에서 €40 할인', cardPoints:'7,000 MR 상당 + 약 €251.37',
-          availability:'12/5 아코르 공식 4박 검색에서 성인 2명·트윈 1실과 가족 4명·트윈 2실이 각각 표시됐어요. 두 요금의 최종 포인트 적용액은 회원 결제 화면에서 확인하세요.',
-          occupancy:'성인 2명은 40㎡ 수페리어 트윈 1실입니다. 성인 2명과 8세·5세 검색 시 패밀리 앤 코 상품에 트윈 2실이 포함됐어요.',
-          cash:'2인 1실 현금 4박 €291.37, 2,000 ALL 사용 시 약 €251.37. 가족 2실은 현금 4박 €582.74, 같은 포인트 사용 시 약 €542.74입니다.',
-          note:'성인 2인 요금에 42,000 MR 상당 → 12,000 ALL → €240 할인이면 약 €51.37이 남아요. 전환 단위·적격 금액·적용 환율에 따라 달라집니다.',
+          checkedAt:'2026-12-11 17:41 한국 시각',
+          previous:'12/5에 같은 4박 트윈 1실은 2,098.80위안(€291.37), 가족 2실은 4,197.60위안(€582.74)이었습니다. 12/11에 각각 69.96위안, 139.92위안 낮아졌어요.',
+          stayResearch:{
+            checkedAt:'2026-12-11 17:46 한국 시각 · 아코르 공식',
+            segments:[
+              {label:'12/28~12/31 · 3박',cash:'1,521.63위안 (€209.55)',note:'STAY FOR MORE 객실 전용 25% 할인. 12/28 현지 18시 전까지 무료 취소.',sourceLabel:'아코르 3박 조회',sourceUrl:'https://all.accor.com/booking/en/accor/hotel/6694?dateIn=2026-12-28&nights=3&compositions=2'},
+              {label:'12/31~1/1 · 1박',cash:'608.65위안 (€83.82)',note:'무료 ALL 회원 유연요금, 12/31 현지 18시 전까지 무료 취소. 비회원 유연요금은 676.28위안(€93.13)이며, 비회원 세이버 608.65위안(€83.82)은 온라인 선결제·환불 불가입니다.',sourceLabel:'아코르 마지막 1박 조회',sourceUrl:'https://all.accor.com/booking/en/accor/hotel/6694?dateIn=2026-12-31&nights=1&compositions=2'},
+              {label:'12/28~1/1 · 연속 4박',cash:'2,028.84위안 (€279.40)',note:'STAY FOR MORE 객실 전용 25% 할인. 12/28 현지 18시 전까지 무료 취소.',sourceLabel:'아코르 연속 4박 조회',sourceUrl:check('6694','2')}
+            ],
+            priceSummary:'3박과 마지막 1박을 따로 예약하면 합계 2,130.28위안(€293.37)입니다. 같은 객실을 4박 연속으로 예약하는 편이 101.44위안(€13.97) 저렴해요.',
+            notes:'성인 2명, 40㎡ 수페리어 시티뷰 트윈 1실 기준입니다. 표시한 세 요금 모두 세금·수수료 포함, 조식 제외이며 선결제가 없습니다. 무료 취소 기한을 지나면 첫 1박 요금이 부과됩니다. 유로는 아코르 화면의 참고 표시입니다.'
+          },
+          cashQuote:{value:507.21,currency:'CNY',unit:'성인 2명 · 트윈 1실 1박 평균',asOf:'2026-12-11',sourceUrl:check('6694','2'),sourceLabel:'공식 4박 · 성인 2인 1실',note:'40㎡ 수페리어 트윈 4박 2,028.84위안(아코르 표시 €279.40). 세금·수수료 포함, 조식 제외. 카드 보증만 필요하며 상하이 12/28 18시 전까지 무료 취소, 이후 첫 1박 부과입니다.'},
+          basis:'성인 2명 · 1실 · 4박', program:all, hotelPoints:'2,000 ALL 사용 시 €40 할인', cardPoints:'7,000 MR 상당 + 약 €239.40',
+          availability:'12/11 아코르에서 12/28~1/1 수페리어 트윈 1실(성인 2명)과 Family & Co 트윈 2실(가족 4인)이 모두 4박 연속 표시됐습니다. 최종 포인트 적용액은 회원 결제 화면에서 확인하세요.',
+          occupancy:'Family & Co는 8세·5세 포함 4인, 트윈 2실에 싱글 침대 4개입니다. 두 번째 객실 할인 포함, 연결문은 호텔 확인이 필요하며 아동 조식은 추가될 수 있습니다.',
+          cash:'2인 1실 4박 2,028.84위안(€279.40), 가족 2실 4박 4,057.68위안(€558.80). 2,000 ALL 적용을 가정하면 각각 약 €239.40와 €518.80가 남습니다.',
+          note:'온라인 최소 1,000 ALL(3,500 MR 상당)을 적용하면 2인 4박 €279.40에서 €20을 뺀 약 €259.40가 남아요. 12,000 ALL(42,000 MR 상당)을 적용하면 약 €39.40입니다. 위안 청구액은 적용 환율과 포인트 적격 금액에 따라 달라집니다.',
           links:[url('여행 날짜 · 성인 2인 공식 조회',check('6694','2')),url('여행 날짜 · 4인 가족 2실 공식 조회',check('6694')),url('공식 객실·포인트 이용 안내',accor('6694')),url('가족 상품의 두 번째 객실·연결문 조건',family)]
         }
       }),
@@ -194,7 +211,7 @@
         priceNote:'12/5 공식 조회. 스탠더드 복층 아파트 1실 4박 4,497.02위안(€624.30). 세금·수수료 포함, 조식 제외, 선결제 없음. 현지 12/27 18시 전 무료 취소 조건이었어요.',
         priceSourceUrl:check('B3D0'), priceSourceLabel:'공식 4박 가족 아파트 요금',
         mr:{
-          basis:'가족 4인 · 1실 · 4박', program:all, hotelPoints:'4박 요금에서 2,000 ALL을 쓰면 €40 할인',
+          checkedAt:'2026.12.05 · 가족 4인 공식 조회', basis:'가족 4인 · 1실 · 4박', program:all, hotelPoints:'4박 요금에서 2,000 ALL을 쓰면 €40 할인',
           cardPoints:'7,000 MR 상당 + 약 €584.30',
           availability:'12/5 공식 검색에서 성인 2명과 8세·5세의 복층 아파트 1실이 4박 연속 표시됐습니다. 이 요금의 최종 포인트 적용액은 회원 결제 화면에서 확인해요.',
           occupancy:'스탠더드 아파트 88㎡, 정원 4명. 킹 1개와 싱글 1개의 복층 1실입니다.',
@@ -202,7 +219,74 @@
           note:'98,000 MR 상당 → 28,000 ALL → €560 할인 시 약 €64.30이 남습니다. 실제 전환 단위·적격 금액·정산 환율은 재확인하세요.',
           links:allLinks('B3D0')
         }
+      }),
+      base({
+        id:'mr-crowne-xiayang-lake', name:'크라운 플라자 상하이 샤양호', localName:'上海夏阳湖皇冠假日酒店 · 青舟路303号',
+        area:'칭푸 · 샤양호', category:'호숫가 · 공식 등급 심사 대기', art:'park',
+        lat:31.15256, lng:121.13432,
+        description:'상하이 서쪽 칭푸의 호숫가 숙소입니다. 소유사는 5성 호텔로 소개하며, 상하이시 문화관광국 숙박 명부에는 등급 심사 대기로 올라 있습니다.',
+        familyNote:'칭푸 박물관과 주자자오 수향마을을 둘러보기에 좋은 위치입니다. 도심에서 약 33km 떨어져 있어 디즈니랜드나 우캉루를 가는 날에는 이동 시간을 넉넉히 잡으세요.',
+        sourceUrl:ihgSite('crowneplaza','SHGQR'), sourceLabel:'IHG 공식 숙소·주소',
+        mr:{
+          basis:'성인 2명 · 1실 · 4박', program:'IHG One Rewards',
+          checkedAt:'2026.12.11 17:41 KST', previous:'12월 11일 추가한 숙소입니다.',
+          cardPoints:'회원 포털 전환율이 1대1이면 48,000 MR', hotelPoints:'4박 48,000 IHG',
+          availability:'12/11 17:41 한국 시각 IHG Points Finder 재조회. 12/28·29·30·31의 네 밤에 각각 12,000 IHG가 표시됐습니다. 객실 재고와 결제 조건은 IHG가 예약 시 확정합니다.',
+          occupancy:'성인 2명 1실로 조회했습니다. 아이를 동반할 경우 정원과 선택할 수 있는 침대를 확인하세요.',
+          cash:'현금 전액 결제 시 4박 2,152위안입니다. 보상 숙박에 적용되는 현장 요금은 예약 화면에서 확인하세요.',
+          cashQuote:{
+            value:538, currency:'CNY', unit:'성인 2명 · 1실 1박 평균', asOf:'2026-12-11',
+            note:'성인 2명 1실 4박 현금 총액은 2,152위안이며 1박 평균은 538위안입니다.',
+            sourceUrl:ihgTracker('SHGQR','Crowne Plaza Shanghai Xiayang Lake'), sourceLabel:'날짜 지정 현금·포인트 조회'
+          },
+          note:'칭푸구는 5성 기준 숙소로 소개합니다. 시 명부의 현재 표기는 등급 심사 대기입니다.',
+          links:[
+            ...ihgLinks('crowneplaza','SHGQR','Crowne Plaza Shanghai Xiayang Lake'),
+            url('상하이시 문화관광국 등급 명부',starCity),
+            url('칭푸구 숙소 안내','https://wm.shqp.gov.cn/wm/xsdwmjs/20241216/1221940.html'),
+            url('호텔 소유사 2026년 6월 공시 57쪽','https://static.sse.com.cn/disclosure/bond/announcement/company/c/new/2026-06-16/245403_20260616_52H1.pdf#page=57')
+          ]
+        }
       })
     ]
   };
+
+  // Each pair is the cash total in CNY and the award total in IHG points for
+  // that exact stay. Independent searches can round differently from one another.
+  const ihgStays = {
+    'mr-crowne-noah-square': [[1487,37000],[552,14000],[2038,51000]],
+    'mr-crowne-panyu': [[1936,45000],[759,20000],[2694,65000]],
+    'mr-hualuxe-changfeng-park': [[2184,64000],[728,23000],[2912,87000]],
+    'mr-intercontinental-pudong': [[2766,67000],[959,null],[3725,null]],
+    'mr-holiday-inn-changfeng': [[1809,39000],[547,13000],[2356,52000]],
+    'mr-intercontinental-jingan-apartment': [[3356,73000],[1346,32000],[4702,105000]],
+    'mr-crowne-xiayang-lake': [[1607,36000],[545,12000],[2152,48000]]
+  };
+  const periods = [
+    {label:'12/28~12/31 · 3박',range:'2026-12-28,2026-12-31'},
+    {label:'12/31~1/1 · 1박',range:'2026-12-31,2027-01-01'},
+    {label:'12/28~1/1 · 4박',range:'2026-12-28,2027-01-01'}
+  ];
+  const number = n => n.toLocaleString('ko-KR');
+  for (const place of window.TRIP_MR.places) {
+    const stays = ihgStays[place.id];
+    if (!stays) continue;
+    const separateCash = stays[0][0] + stays[1][0];
+    const difference = separateCash - stays[2][0];
+    const comparison = difference ? '연속 4박보다 '+number(difference)+'위안 비쌉니다.' : '연속 4박 현금가와 같습니다.';
+    const award = stays[2][1] ? '포인트 합계도 연속 4박과 같습니다.' : '첫 3박 67,000 IHG에 마지막 밤 959위안 현금 숙박을 조합할 수 있습니다. 같은 방 사용은 호텔 확인이 필요합니다.';
+    place.mr.stayResearch = {
+      checkedAt:'2026.12.11 한국 시각 · 3박·1박 17:45, 4박 '+(place.id==='mr-crowne-xiayang-lake'?'17:41':'17:39')+' · 성인 2명, 1실',
+      segments:periods.map(({label,range},index) => {
+        const [cash,points] = stays[index];
+        return {
+          label, cash:number(cash)+'위안', points:points ? number(points)+' IHG' : '현금만 표시',
+          sourceLabel:'기간별 재조회', sourceUrl:place.priceSourceUrl.replace('hStay=2026-12-28,2027-01-01','hStay='+range)
+        };
+      }),
+      priceSummary:'3박과 1박을 따로 예약하면 총 '+number(separateCash)+'위안으로, '+comparison+' '+award,
+      notes:'IHG Points Finder에서 세 기간의 체크인·체크아웃을 각각 지정해 조회했습니다. 현금과 포인트는 각각 별도의 결제 방식입니다. 객실·조식·세금·취소 조건과 재고는 IHG 최종 예약 화면에서 확인하세요.',
+      sourceLabel:'IHG 공식 4박 보상숙박 조회', sourceUrl:place.mr.links[0].url
+    };
+  }
 })();
