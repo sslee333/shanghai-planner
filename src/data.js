@@ -24,7 +24,7 @@
         familyNote: '시티뷰 트윈 퀸의 표시 정원은 4명입니다. 같은 날짜에 침실 두 개를 나눠 쓰는 스위트도 4박 2,600위안부터 조회됐어요.',
         sourceUrl: 'https://qingsustay.com/accommodation/city-view-twin-queen-family-room/', sourceLabel: '숙소 공식 객실·침대',
         priceValue: 480, priceUnit: '여행일 4인 · 1박 평균부터',
-        priceNote: '12월 5일 공식 조회. 12/28~1/1 성인 2명·어린이 2명, 시티뷰 퀸베드 2개가 4박 1,920위안부터였습니다. 어린이 나이를 따로 묻지 않았으며 세금·조식 포함 여부와 결제가는 재확인하세요.',
+        priceNote: '12월 16일 공식 재조회에서도 12/28~1/1 성인 2명·어린이 2명 기준 시티뷰 퀸베드 2개 4박 1,920위안(리버뷰 2,200위안 · 디럭스 패밀리 2,400위안 · 2베드룸 스위트 2,600위안)이 동일하게 열려 있습니다. 세금·조식 포함 여부는 결제 단계에서 재확인하세요.',
         priceSourceUrl: QS_QUERY, priceSourceLabel: '공식 사이트에서 같은 날짜·인원 조회'
       }),
       place({
@@ -44,7 +44,7 @@
         familyNote: '공식 정원 4명은 침실 2개인 ‘2 Bedroom Deluxe’예요. ‘Family Room’의 공식 정원은 3명입니다.',
         sourceUrl: 'https://www.greencourthm.com/en/huangpubiyun.html', sourceLabel: '호텔 공식 객실·정원',
         priceValue: 1352, priceUnit: '타 날짜 트윈 2실 · 1박 예시',
-        priceNote: '부킹닷컴 2026/10/1~2 성인 2명 기준 트윈 1실 676위안(세금·수수료 전)을 2실로 환산했어요. 15% 봉사료를 더한 세전 표시는 1실 777.60위안입니다. 연말 2실 재고·인접 배정과 2베드룸 가격은 미확인입니다.',
+        priceNote: '부킹닷컴 2026/10/1~2 성인 2명 기준 트윈 1실 676위안(세금·수수료 전)을 2실로 환산했어요. 15% 봉사료를 더한 세전 표시는 1실 777.60위안입니다. 연말 2실 재고·인접 배정과 2베드룸 가격은 미확인입니다. 12/16 트립닷컴에서 12/28~1/1 가족 4인으로 조회 시 이용 가능 객실 없음으로 표시됐으니 공식 사이트·부킹닷컴 재고를 먼저 확인하세요.',
         priceSourceUrl: 'https://www.booking.com/hotel/cn/citadines-shanghai-jinqiao.html?checkin=2026-12-28&checkout=2027-01-01&group_adults=2&group_children=2&age=8&age=5&no_rooms=2&selected_currency=CNY',
         priceSourceLabel: '부킹닷컴에서 가족 조건으로 다시 조회'
       }),
