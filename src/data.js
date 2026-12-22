@@ -11,7 +11,6 @@
   const entry = (id, placeId, time, title, notes = '') => ({id, placeId, time, title, notes});
   const DIS_TIX = 'https://www.shanghaidisneyresort.com/en/commerce/ticketing-v2/tickets/shdr-theme-park-tickets/ThemePark/booth';
   const QS_QUERY = 'https://qingsustay.com/search-results/?mphb_check_in_date=2026-12-28&mphb_check_out_date=2027-01-01&mphb_adults=2&mphb_children=2';
-  const FAMILY_OFFER = 'https://www.shangri-la.com/cn/shanghai/kerryhotelpudong/offer-detail/rooms-suites/questers-family-room-launch-offer/?icid=SLIM_20260601_KHPU_REFERRAL_DLP_TACTICAL-GLOBAL_HOTEL-ROOMS-OFFER_FAMEX-2026-SUMMER_SC-NA-NA';
   const MUSEUM = 'https://nao.snhm.org.cn/foreign/cgfw/cgzx.htm';
 
   window.TRIP_SEED = {
@@ -24,7 +23,7 @@
         familyNote: '시티뷰 트윈 퀸의 표시 정원은 4명입니다. 같은 날짜에 침실 두 개를 나눠 쓰는 스위트도 4박 2,600위안부터 조회됐어요.',
         sourceUrl: 'https://qingsustay.com/accommodation/city-view-twin-queen-family-room/', sourceLabel: '숙소 공식 객실·침대',
         priceValue: 480, priceUnit: '여행일 4인 · 1박 평균부터',
-        priceNote: '12월 16일 공식 재조회에서도 12/28~1/1 성인 2명·어린이 2명 기준 시티뷰 퀸베드 2개 4박 1,920위안(리버뷰 2,200위안 · 디럭스 패밀리 2,400위안 · 2베드룸 스위트 2,600위안)이 동일하게 열려 있습니다. 세금·조식 포함 여부는 결제 단계에서 재확인하세요.',
+        priceNote: '12월 22일 공식 조회에서 12/28~1/1 성인 2명·어린이 2명 기준 시티뷰 퀸베드 2개 4박 1,920위안(리버뷰 2,200위안 · 디럭스 패밀리 2,400위안 · 2베드룸 스위트 2,600위안)이 동일하게 열려 있습니다. 세금·조식 포함 여부는 결제 단계에서 재확인하세요.',
         priceSourceUrl: QS_QUERY, priceSourceLabel: '공식 사이트에서 같은 날짜·인원 조회'
       }),
       place({
@@ -33,9 +32,10 @@
         description: '세기공원 옆 호텔. 쇼핑몰과 이어져 있어 추운 날에도 식사와 실내 놀이를 묶기 좋아요.',
         familyNote: '퀘스터스 가족 객실의 8세·5세 동시 투숙 조건을 확인하세요. 놀이공간 이용권은 성인 1명과 아이 1명분입니다.',
         sourceUrl: 'https://www.shangri-la.com/en/shanghai/kerryhotelpudong/rooms-suites/', sourceLabel: '샹그릴라 공식 객실',
-        priceValue: 1400, priceUnit: '2박 프로모션 · 1박 환산부터',
-        priceNote: '공식 가족 프로모션이 2박 2,800위안부터여서 1박당 1,400위안으로 환산했습니다. 12/28~1/1 잔여 객실, 세금·봉사료와 둘째 아이의 추가 혜택 비용은 미확인입니다.',
-        priceSourceUrl: FAMILY_OFFER, priceSourceLabel: '공식 프로모션 조건과 가격'
+        priceValue: 871, priceUnit: '가족 4인 · 1실 합계 · 1박 평균',
+        priceNote: '12월 22일 트립닷컴 가족 4인 4박 3,484위안(세금·서비스비 포함). 디럭스 킹 1개 · 무료 취소. 퀘스터스 상품과 다르며 추가 침구와 놀이권은 별도 확인하세요.',
+        priceSourceUrl: 'https://kr.trip.com/hotels/list?city=2&checkin=2026-12-28&checkout=2027-01-01&optionId=429573&optionType=Hotel&crn=1&adult=2&children=2&curr=CNY&ages=8%2C5',
+        priceSourceLabel: '트립닷컴 · 8세와 5세 포함 4박'
       }),
       place({
         id: 'h-green', kind: 'hotel', name: '그린 코트 레지던스 시티 센터', localName: '上海黄浦碧云苑服务公寓',
@@ -43,10 +43,10 @@
         description: '도심에서 며칠 지내기에 좋은 주방 딸린 아파트. 난징둥루까지 걸어서 나갈 수 있어요.',
         familyNote: '공식 정원 4명은 침실 2개인 ‘2 Bedroom Deluxe’예요. ‘Family Room’의 공식 정원은 3명입니다.',
         sourceUrl: 'https://www.greencourthm.com/en/huangpubiyun.html', sourceLabel: '호텔 공식 객실·정원',
-        priceValue: 1352, priceUnit: '타 날짜 트윈 2실 · 1박 예시',
-        priceNote: '부킹닷컴 2026/10/1~2 성인 2명 기준 트윈 1실 676위안(세금·수수료 전)을 2실로 환산했어요. 15% 봉사료를 더한 세전 표시는 1실 777.60위안입니다. 연말 2실 재고·인접 배정과 2베드룸 가격은 미확인입니다. 12/16 트립닷컴에서 12/28~1/1 가족 4인으로 조회 시 이용 가능 객실 없음으로 표시됐으니 공식 사이트·부킹닷컴 재고를 먼저 확인하세요.',
-        priceSourceUrl: 'https://www.booking.com/hotel/cn/citadines-shanghai-jinqiao.html?checkin=2026-12-28&checkout=2027-01-01&group_adults=2&group_children=2&age=8&age=5&no_rooms=2&selected_currency=CNY',
-        priceSourceLabel: '부킹닷컴에서 가족 조건으로 다시 조회'
+        priceValue: 2640, priceUnit: '가족 4인 · 2실 합계 · 1박 평균',
+        priceNote: '12월 22일 트립닷컴 가족 4인 4박 10,560위안(세금·서비스비 포함). 스튜디오 이그제큐티브 퀸 2실 · 인접 객실 배정은 별도 확인하세요.',
+        priceSourceUrl: 'https://kr.trip.com/hotels/list?city=2&checkin=2026-12-28&checkout=2027-01-01&optionId=660322&optionType=Hotel&crn=1&adult=2&children=2&curr=CNY&ages=8%2C5',
+        priceSourceLabel: '트립닷컴 · 8세와 5세 포함 4박'
       }),
       place({
         id: 'h-toystory', kind: 'hotel', name: '토이 스토리 호텔', localName: '玩具总动员酒店',
@@ -54,9 +54,10 @@
         description: '우디와 버즈 테마의 디즈니 직영 호텔. 디즈니 전날 하루만 묵는 선택지도 비교해 보세요.',
         familyNote: '가든뷰는 퀸 1개 또는 더블 2개, 최대 4명으로 안내합니다. 예약할 때 더블 2개 배정 가능 여부를 확인하세요.',
         sourceUrl: 'https://www.shanghaidisneyresort.com/en/commerce/hotel/intro/toy-story-hotel', sourceLabel: '디즈니 리조트 공식 객실',
-        priceValue: 1800, priceUnit: '가든뷰 1실 · 타 날짜 1박',
-        priceNote: '공식 예약 화면에 연도 없이 표시된 9/11~9/12 성인 2명·어린이 0명 예시입니다. 조식 제외, 봉사료 15% 별도(합산 2,070위안). 연말의 4인 요금과 파크 입장권은 따로 확인하세요.',
-        priceSourceUrl: 'https://central.shanghaidisneyresort.com/commerce/hotel/room-list?hotelCode=SHTSH', priceSourceLabel: '공식 예약 화면·날짜별 요금'
+        priceValue: 1507, priceUnit: '가족 4인 · 1실 합계 · 1박 평균',
+        priceNote: '12월 22일 트립닷컴 가족 4인 4박 6,028위안(세금·서비스비 포함). 가든뷰 더블 침대 2개 · 디즈니 입장권 포함 여부는 별도 확인하세요.',
+        priceSourceUrl: 'https://kr.trip.com/hotels/list?city=2&checkin=2026-12-28&checkout=2027-01-01&optionId=4687213&optionType=Hotel&crn=1&adult=2&children=2&curr=CNY&ages=8%2C5',
+        priceSourceLabel: '트립닷컴 · 8세와 5세 포함 4박'
       }),
       place({
         id: 'p-disney', name: '상하이 디즈니랜드', localName: '上海迪士尼乐园', area: '푸동 · 디즈니 리조트',

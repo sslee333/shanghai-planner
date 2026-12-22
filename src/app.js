@@ -185,8 +185,28 @@ function syncTreasure(state,mode){
  return changed;
 }
 function syncCatalogs(state,mode,previous){
+ // Compare with the previous research before replacing it, preserving edited references.
+ let changed=false;
+ const seedHotels=window.TRIP_SEED.places.filter(p=>p.kind==='hotel');
+ for(const item of [...seedHotels,...mrCatalog(),treasureCatalog()].filter(Boolean)){
+   const current=state.places.find(p=>p.kind==='hotel'&&p.id===item.id);
+   if(!current)continue;
+   const old=current.mr?.cashQuote||current.stayResearch?.cashQuote;
+   const supplied=old&&old.asOf!=='2026-12-22'&&current.priceValue===old.value&&current.priceNote===old.note;
+   if(supplied||current.priceNote.startsWith('12월 16일 공식')||
+      ['2박 프로모션 · 1박 환산부터','타 날짜 트윈 2실 · 1박 예시','가든뷰 1실 · 타 날짜 1박'].includes(current.priceUnit)){
+     for(const key of ['priceValue','priceHigh','currency','priceUnit','priceNote','priceSourceUrl','priceSourceLabel']){
+       if(current[key]!==item[key]){current[key]=item[key];changed=true}
+     }
+   }
+   for(const key of ['description','familyNote','category']){
+     if(/12월 15일 조회|12월 15일 4박|12\/15 급락|IHG 효율 1위|3\.9만 MR|39,000 MR의|15원 이상의 고효율|902,287원|입지 1위 · 힐튼|디럭스 트윈룸에 더블|더블침대 2개 · 디즈니|킹 1개와 싱글 1개를/.test(current[key])&&current[key]!==item[key]){
+       current[key]=item[key];changed=true;
+     }
+   }
+ }
  const mrChanged=syncMRCatalog(state,mode,previous),treasureChanged=syncTreasure(state,mode);
- return mrChanged||treasureChanged;
+ return changed||mrChanged||treasureChanged;
 }
 const dayAt=()=>data.days[dayIdx]||data.days[0];
 const findEntry=(date,id)=>data.days.find(d=>d.date===date)?.entries.find(e=>e.id===id);
@@ -275,7 +295,11 @@ function savedReference(p){
  const dated=p.mr&&/^(\d{1,2})\/(\d{1,2}) (?:공식 (?:조회|검색)|독립 (?:조회|사이트))/.exec(p.priceNote);
  return {value:p.priceValue,high:p.priceHigh,currency:p.currency,unit:p.priceUnit,note:p.priceNote,sourceUrl:p.priceSourceUrl,sourceLabel:p.priceSourceLabel,dateLabel:dated?dated[1]+'.'+dated[2]:''};
 }
-function cashReference(p){return p.mr?.cashQuote||p.stayResearch?.cashQuote||savedReference(p)}
+function cashReference(p){
+ if(p.treasureCatalogId&&p.stayResearch&&!p.stayResearch.cashQuote){
+   return {value:null,unit:'',note:p.stayResearch.priceSummary,sourceUrl:p.stayResearch.sourceUrl,sourceLabel:p.stayResearch.sourceLabel};
+ }
+ return p.mr?.cashQuote||p.stayResearch?.cashQuote||savedReference(p)}
 function refLabel(ref){return ref.asOf?dateShort(ref.asOf)+' 조사 요금':ref.dateLabel?ref.dateLabel+' 참고 요금':'참고 요금'}
 function refText(ref){
  if(ref.value===null)return '요금 확인 필요';
@@ -315,8 +339,8 @@ function stayBox(p,full=false){
 function awardBox(p,full=false){
  const m=p.mr;if(!m&&!userPoints(p)&&!(full&&p.myPointsNote))return '';
  const title=m?m.program:'직접 확인한 포인트 숙박';
- const researched=m?(m.basis?pointLine('조회 기준',m.basis):'')+pointLine('현대카드 MR',m.cardPoints)+pointLine('호텔 포인트',m.hotelPoints)+pointLine('여행일 4박 재고',m.availability):'';
- const more=full&&m?pointLine('아이 동반 조건',m.occupancy)+pointLine('현금 부담',m.cash)+(m.checkedAt?pointLine('자료 확인',m.checkedAt):'')+(m.previous?pointLine('이전 조회와 비교',m.previous):''):'';
+ const researched=m?(m.basis?pointLine('조회 기준',m.basis):'')+pointLine('현대카드 MR',m.cardPoints)+pointLine('호텔 포인트',m.hotelPoints)+pointLine('여행일 4박 재고',m.availability)+pointLine('가족 현금 총액',m.cash):'';
+ const more=full&&m?pointLine('아이 동반 조건',m.occupancy)+(m.checkedAt?pointLine('자료 확인',m.checkedAt):'')+(m.previous?pointLine('이전 조회와 비교',m.previous):''):'';
  const tagged=(userPoints(p)||(full&&p.myPointsNote))?'<div class="mr-personal"><b>직접 입력 · '+esc(pointsBasisName(p.myPointsBasis))+' · 4박</b><span>'+esc([p.myCardPoints!==null?pts(p.myCardPoints)+' MR':'',p.myHotelPoints!==null?pts(p.myHotelPoints)+' 호텔 포인트':''].filter(Boolean).join(' · '))+'</span>'+(full&&p.myPointsNote?'<span>'+esc(p.myPointsNote)+'</span>':'')+'</div>':'';
  const sources=full&&m?'<div class="mr-sources">'+m.links.map(l=>sourceLink(l.url,l.label)).join('')+'</div>':'';
  const starSource=full&&isFive(p)?'<div class="star-proof"><strong>5성급 등급 근거</strong>'+sourceLink(m.stars.sourceUrl,m.stars.sourceLabel)+(m.stars.note?'<p>'+esc(m.stars.note)+'</p>':'')+'</div>':'';
@@ -326,7 +350,7 @@ function mrBanner(){
  const missing=missingMR(),have=data.places.filter(p=>p.kind==='hotel'&&(p.mr||userPoints(p))).length;
  if(!have&&!mrCatalog().length)return '';
  const newer=missing.filter(p=>!data.hiddenMR.includes(p.id)).length,five=data.places.filter(isFive).length;
- return '<div class="mr-banner"><div class="mr-banner-title"><span class="mr-mark" lang="en">MR</span><div><strong>현대카드 MR로 숙박</strong><small>기본 검색은 성인 2명 · 1실 · 4박입니다. 가족 견적은 별도로 표시합니다.</small></div></div><div class="mr-toolbar">'+
+ return '<div class="mr-banner"><div class="mr-banner-title"><span class="mr-mark" lang="en">MR</span><div><strong>현대카드 MR로 숙박</strong><small>12/22 조회 · 현금은 가족 4인, IHG 포인트는 성인 2명 1실입니다. 객실 수를 확인하세요.</small></div></div><div class="mr-toolbar">'+
  (have?button('mr-filter',filters.hotels.mrOnly?'전체 숙소 보기':'MR 후보만 보기 ('+have+')','aria-pressed="'+filters.hotels.mrOnly+'"','minor-btn'+(filters.hotels.mrOnly?' chosen':'')):'')+
  (five?button('mr-five','5성급 MR ('+five+')','aria-pressed="'+!!filters.hotels.fiveOnly+'"','minor-btn'+(filters.hotels.fiveOnly?' chosen':'')):'')+
  (missing.length?button('mr-add',newer?'MR 추천 가져오기 ('+newer+')':'삭제한 MR 후보 보기','','minor-btn','plus'):'')+
